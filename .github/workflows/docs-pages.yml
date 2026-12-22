@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python docs/local/build.py --export "$RUNNER_TEMP/quetzalcoatl-pages"
+      - run: python docs/local/build.py --check --export "$RUNNER_TEMP/quetzalcoatl-pages"
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
