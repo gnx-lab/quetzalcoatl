@@ -5,7 +5,8 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 | Leer | Para qué |
 | --- | --- |
 | [Proyecto 360° en GitHub Pages](https://gnx-lab.github.io/quetzalcoatl/) | MVP actual, edición lean anterior, inventario filtrable, arquitectura y validación. |
-| [MVP](MVP.md) | Contrato de construcción, controles, pruebas y publicación. |
+| [MVP](MVP.md) | Alcance y criterios que definen la primera beta. |
+| [Qué vamos a construir](CONSTRUCCION.md) | Árbol destino, primer instalable Windows/Trixie, CLI, PVE y cortes incrementales vinculados al registro. |
 | [Registro de capacidades](CAPACIDADES.md) | Inventario amplio de 0.0.43, las dependencias Quetzal y su disposición. |
 | [Arquitectura](arquitectura.md) · [Datos y seguridad](datos-y-seguridad.md) | Fronteras y responsabilidades de cada capa. |
 | [Plan](plan.md) · [Contribuir](CONTRIBUIR.md) | Orden de trabajo, verificación, exportación local y ramas. |
