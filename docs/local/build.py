@@ -18,7 +18,8 @@ PAGES = {
     "validacion.html": ("Validación", "Entrega offline, gates de aceptación y publicación beta."),
 }
 PREVIOUS = "lean-01.html"
-EDITIONS = {PREVIOUS: "Lean 01 · Corte inicial", "index.html": "Lean 02 · MVP actual"}
+MVP_SITE = "https://gnx-lab.github.io/quetzalcoatl/"
+EDITIONS = {MVP_SITE: "MVP lean · main", "index.html": "0.2.0-beta.1 · borrador"}
 ASSETS = ("brand.css", "site.js")
 STATES = ("Base propuesta", "Bloqueante", "Histórico", "Exploración")
 HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Límite |"
@@ -96,7 +97,8 @@ def render():
             current = ' aria-current="true"' if href == edition else ""
             editions.append(f'<a href="{href}"{current}>{label}</a>')
         content = catalog_html() if name == "capacidades.html" else template(name)
-        files[name] = layout.substitute(title=title, description=description, edition=EDITIONS[edition],
+        label = "Corte inicial · archivo" if name == PREVIOUS else EDITIONS[edition]
+        files[name] = layout.substitute(title=title, description=description, edition=label,
                                         editions="\n".join(editions), navigation="\n".join(navigation),
                                         content=content)
     return files
@@ -127,6 +129,8 @@ def check(files):
         pages[filename] = parser
     for filename, parser in pages.items():
         for url in parser.links:
+            if url == MVP_SITE:
+                continue
             link = urlsplit(url)
             target = link.path or filename
             if (link.scheme or link.netloc or link.query or target not in files

@@ -14,6 +14,6 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 
 ## Ver el sitio sin conexión
 
-Abre `docs/local/index.html` en un navegador desde el checkout. Las cinco páginas comparten `docs/local/brand.css`; mantén los archivos juntos. El selector alterna entre dos ediciones documentales, no versiones del instalador. La vista de archivos de GitHub muestra el código; para navegar en línea usa Pages.
+Abre `docs/local/index.html` en un navegador desde el checkout. Las páginas comparten `docs/local/brand.css`; mantén los archivos juntos. El selector identifica el **borrador documental de `release/0.2.0-beta.1`** y enlaza el **MVP lean de `main`** en Pages. No son versiones del instalador. La vista de archivos de GitHub muestra el código.
 
 Si cambiaste las plantillas de `docs/local/src/` o el registro, regenera con `python docs/local/build.py`. Para copiar el sitio completo a una carpeta nueva, ejecuta `python docs/local/build.py --check --export sitio-quetzalcoatl`.
