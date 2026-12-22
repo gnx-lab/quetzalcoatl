@@ -17,4 +17,6 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 python docs/local/build.py --export sitio-quetzalcoatl
 ```
 
-La ruta de salida debe ser nueva. Abre `sitio-quetzalcoatl/index.html`. El selector de la cabecera alterna entre las dos ediciones documentales del rediseño lean. No son versiones del instalador. No requiere servidor, CDN, acceso a `legacy` ni conexión con `app.gnx`. El exportador genera el mismo conjunto de archivos que usa Pages.
+La ruta de salida debe ser nueva. Abre `sitio-quetzalcoatl/index.html`. El selector enlaza el **MVP lean de `main`** y el **borrador de `release/0.2.0-beta.1`**; no son versiones instalables. La otra edición se consulta en Pages.
+
+Para refrescar el borrador después de actualizar la rama, ejecuta el workflow `Documentation Pages` en `main`. Publica los HTML generados y los recursos estáticos de la rama bajo `/beta/`, sin ejecutarla ni publicar un instalador.
