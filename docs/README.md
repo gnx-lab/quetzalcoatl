@@ -5,7 +5,8 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 | Leer | Para qué |
 | --- | --- |
 | [Proyecto 360° en GitHub Pages](https://gnx-lab.github.io/quetzalcoatl/) | MVP actual, edición lean anterior, inventario filtrable, arquitectura y validación. |
-| [MVP](MVP.md) | Contrato de construcción, controles, pruebas y publicación. |
+| [MVP](MVP.md) | Alcance y criterios que definen la primera beta. |
+| [Qué vamos a construir](CONSTRUCCION.md) | Árbol destino, primer instalable Windows/Trixie, CLI, PVE y cortes incrementales vinculados al registro. |
 | [Registro de capacidades](CAPACIDADES.md) | Inventario amplio de 0.0.43, las dependencias Quetzal y su disposición. |
 | [Arquitectura](arquitectura.md) · [Datos y seguridad](datos-y-seguridad.md) | Fronteras y responsabilidades de cada capa. |
 | [Plan](plan.md) · [Contribuir](CONTRIBUIR.md) | Orden de trabajo, verificación, exportación local y ramas. |
@@ -13,8 +14,6 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 
 ## Ver el sitio sin conexión
 
-```sh
-python docs/local/build.py --export sitio-quetzalcoatl
-```
+Abre `docs/local/index.html` en un navegador desde el checkout. Las cinco páginas comparten `docs/local/brand.css`; mantén los archivos juntos. El selector alterna entre dos ediciones documentales, no versiones del instalador. La vista de archivos de GitHub muestra el código; para navegar en línea usa Pages.
 
-La ruta de salida debe ser nueva. Abre `sitio-quetzalcoatl/index.html`. El selector de la cabecera alterna entre las dos ediciones documentales del rediseño lean. No son versiones del instalador. No requiere servidor, CDN, acceso a `legacy` ni conexión con `app.gnx`. El exportador genera el mismo conjunto de archivos que usa Pages.
+Si cambiaste las plantillas de `docs/local/src/` o el registro, regenera con `python docs/local/build.py`. Para copiar el sitio completo a una carpeta nueva, ejecuta `python docs/local/build.py --check --export sitio-quetzalcoatl`.

@@ -2,6 +2,8 @@
 
 **Contrato de construcción propuesto; no es una release ni una aceptación.** Entregar en Windows 11 x64 un nodo privado instalable sin internet, con WSL2 Debian 13 propio, control administrativo local, Caddy en `https://app.gnx`, imagen propia de Proxmox y un único stack Quetzal dentro de un LXC Debian 13. Una persona debe poder instalar el paquete verificado, ver la salud del nodo, abrir dos escritorios Quetzal desde Windows, detener/reanudar el nodo y reinstalar sin perder estado. **No se anuncia la beta con Runtime dentro de LXC hasta demostrarlo en la topología final.**
 
+El [contrato de construcción](CONSTRUCCION.md) convierte este alcance en un árbol, un flujo y cuatro incrementos revisables. El primero llega solo a Windows y su WSL Trixie; no sustituye los gates del producto completo. Para seguimiento operativo usar los IDs del [registro actual](CAPACIDADES.md); los IDs de este documento conservan la trazabilidad de la propuesta original.
+
 ## 1. Base contrastada
 
 | Revisión | Qué se reutiliza o invalida |

@@ -10,6 +10,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "src"
 PAGES = {
     "index.html": ("Visión general", "Qué hace Quetzalcóatl y cuál es el alcance del nodo privado."),
     "capacidades.html": ("Capacidades", "Inventario de capacidades, su estado y sus límites."),
@@ -25,6 +26,10 @@ HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Límite |"
 
 def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
+
+
+def template(name):
+    return (SOURCE / f"{Path(name).stem}.tmpl").read_text(encoding="utf-8")
 
 
 def catalog():
@@ -72,11 +77,11 @@ def catalog_html():
             f'<h3 id="area-{number}">{escape(area)}</h3><div class="tiles">{"".join(cards)}</div></section>'
         )
     filters = selector("Área", "area", groups) + selector("Estado", "state", STATES)
-    return Template(read("capacidades.html")).substitute(count=count, groups="\n".join(sections), filters=filters)
+    return Template(template("capacidades.html")).substitute(count=count, groups="\n".join(sections), filters=filters)
 
 
 def render():
-    layout = Template(read("layout.html"))
+    layout = Template(template("layout.html"))
     files = {name: read(name) for name in ASSETS}
     previous = ("Corte inicial", "Primera edición del rediseño documental lean.")
     for name, (title, description) in {**PAGES, PREVIOUS: previous}.items():
@@ -90,7 +95,7 @@ def render():
         for href, label in EDITIONS.items():
             current = ' aria-current="true"' if href == edition else ""
             editions.append(f'<a href="{href}"{current}>{label}</a>')
-        content = catalog_html() if name == "capacidades.html" else read(name)
+        content = catalog_html() if name == "capacidades.html" else template(name)
         files[name] = layout.substitute(title=title, description=description, edition=EDITIONS[edition],
                                         editions="\n".join(editions), navigation="\n".join(navigation),
                                         content=content)
@@ -132,11 +137,19 @@ def check(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verificar que los HTML locales están actualizados")
     parser.add_argument("--export", type=Path, help="directorio nuevo para los archivos públicos")
     args = parser.parse_args()
     try:
         files = render()
         links = check(files)
+        for name in (*PAGES, PREVIOUS):
+            path = ROOT / name
+            if args.check:
+                if not path.is_file() or read(name) != files[name]:
+                    raise ValueError(f"{name} está desactualizado; ejecuta python docs/local/build.py")
+            elif not args.export:
+                path.write_text(files[name], encoding="utf-8", newline="\n")
         if args.export:
             args.export.mkdir(parents=True, exist_ok=False)
             for name, text in files.items():

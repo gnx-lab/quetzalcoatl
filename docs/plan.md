@@ -1,6 +1,8 @@
 # Plan y criterios de aceptación
 
-[Índice](README.md) · [Contrato MVP](MVP.md) · [Registro de capacidades](CAPACIDADES.md)
+[Índice](README.md) · [MVP](MVP.md) · [Orden de construcción C1–C4](CONSTRUCCION.md) · [Registro de capacidades](CAPACIDADES.md)
+
+Los cortes C1–C4 son incrementos internos del candidato nuevo; B0–B5 son puertas de aceptación. Probar preflight, instalación y el flujo WSL de C1 no exige arrancar PVE o revalidar 0.0.43. Las pruebas de mantenimiento preparan instaladores sucesivos de la nueva serie, no una migración histórica.
 
 | Orden | Resultado esperado |
 | --- | --- |
