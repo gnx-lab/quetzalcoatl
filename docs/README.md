@@ -4,7 +4,7 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 
 | Leer | Para qué |
 | --- | --- |
-| [Proyecto 360° en GitHub Pages](https://mayas-alas.github.io/quetzalcoatl/) | Recorrido visual, inventario filtrable, arquitectura por capas y gates de entrega. |
+| [Proyecto 360° en GitHub Pages](https://gnx-lab.github.io/quetzalcoatl/) | MVP actual, edición lean anterior, inventario filtrable, arquitectura y validación. |
 | [MVP](MVP.md) | Contrato de construcción, controles, pruebas y publicación. |
 | [Registro de capacidades](CAPACIDADES.md) | Inventario amplio de 0.0.43, las dependencias Quetzal y su disposición. |
 | [Arquitectura](arquitectura.md) · [Datos y seguridad](datos-y-seguridad.md) | Fronteras y responsabilidades de cada capa. |
@@ -17,4 +17,4 @@ Nodo privado para operar Quetzal desde Windows. El proyecto conserva la instalac
 python docs/local/build.py --export sitio-quetzalcoatl
 ```
 
-La ruta de salida debe ser nueva. Abre `sitio-quetzalcoatl/index.html`. No requiere servidor, CDN, acceso al código histórico ni conexión con `app.gnx`. El exportador valida y genera el mismo conjunto de HTML/CSS/JS que usa Pages.
+La ruta de salida debe ser nueva. Abre `sitio-quetzalcoatl/index.html`. El selector de la cabecera alterna entre las dos ediciones documentales del rediseño lean. No son versiones del instalador. No requiere servidor, CDN, acceso a `legacy` ni conexión con `app.gnx`. El exportador genera el mismo conjunto de archivos que usa Pages.
