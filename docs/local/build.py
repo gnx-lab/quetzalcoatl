@@ -16,6 +16,8 @@ PAGES = {
     "arquitectura.html": ("Arquitectura", "Recorrido desde el instalador Windows hasta el escritorio Quetzal."),
     "validacion.html": ("Validación", "Entrega offline, gates de aceptación y publicación beta."),
 }
+PREVIOUS = "lean-01.html"
+EDITIONS = {PREVIOUS: "Lean 01 · Corte inicial", "index.html": "Lean 02 · MVP actual"}
 ASSETS = ("brand.css", "site.js")
 STATES = ("Base propuesta", "Bloqueante", "Histórico", "Exploración")
 HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Límite |"
@@ -76,14 +78,22 @@ def catalog_html():
 def render():
     layout = Template(read("layout.html"))
     files = {name: read(name) for name in ASSETS}
-    for name, (title, description) in PAGES.items():
+    previous = ("Corte inicial", "Primera edición del rediseño documental lean.")
+    for name, (title, description) in {**PAGES, PREVIOUS: previous}.items():
+        chapters = {PREVIOUS: previous} if name == PREVIOUS else PAGES
         navigation = []
-        for number, (href, (label, _)) in enumerate(PAGES.items(), 1):
+        for number, (href, (label, _)) in enumerate(chapters.items(), 1):
             current = ' aria-current="page"' if href == name else ""
             navigation.append(f'<a href="{href}"{current}><span>{number:02}</span>{label}</a>')
+        edition = PREVIOUS if name == PREVIOUS else "index.html"
+        editions = []
+        for href, label in EDITIONS.items():
+            current = ' aria-current="true"' if href == edition else ""
+            editions.append(f'<a href="{href}"{current}>{label}</a>')
         content = catalog_html() if name == "capacidades.html" else read(name)
-        files[name] = layout.substitute(title=title, description=description,
-                                        navigation="\n".join(navigation), content=content)
+        files[name] = layout.substitute(title=title, description=description, edition=EDITIONS[edition],
+                                        editions="\n".join(editions), navigation="\n".join(navigation),
+                                        content=content)
     return files
 
 
@@ -105,7 +115,7 @@ class Links(HTMLParser):
 
 def check(files):
     pages = {}
-    for filename in PAGES:
+    for filename in (*PAGES, PREVIOUS):
         parser = Links()
         parser.feed(files[filename])
         parser.close()
@@ -133,7 +143,7 @@ def main():
                 (args.export / name).write_text(text, encoding="utf-8", newline="\n")
     except (ValueError, OSError) as error:
         parser.error(str(error))
-    print(f"{len(PAGES)} páginas, {len(ASSETS)} recursos y {links} enlaces locales verificados")
+    print(f"{len(PAGES) + 1} páginas, {len(ASSETS)} recursos y {links} enlaces locales verificados")
 
 
 if __name__ == "__main__":

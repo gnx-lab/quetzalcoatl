@@ -45,8 +45,13 @@ button { font: inherit; }
 .wordmark { text-decoration: none; color: var(--ink); font-weight: 850; letter-spacing: .09em; line-height: 1.1; }
 .wordmark small { display: block; color: var(--muted); font-size: .62rem; margin-top: .26rem; }
 .mark { display: grid; place-items: center; flex: 0 0 2.25rem; height: 2.25rem; background: var(--signal); color: var(--action); border-radius: .5rem .5rem 1rem .5rem; }
-.badge, .micro { color: var(--muted); font: 700 .75rem/1.45 ui-monospace, monospace; }
-.badge { border: 1px solid var(--line); padding: .38rem .6rem; border-radius: 2rem; }
+.micro { color: var(--muted); font: 700 .75rem/1.45 ui-monospace, monospace; }
+.versions { position: relative; }
+.versions summary { cursor: pointer; padding: .53rem .75rem; border: 1px solid var(--line); border-radius: .5rem; font-size: .85rem; font-weight: 750; }
+.version-prefix { color: var(--muted); font-weight: 550; }
+.versions nav { position: absolute; z-index: 1; inset-inline-start: 0; min-width: 100%; width: max-content; margin-top: .3rem; padding: .25rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--paper); }
+.versions a { display: block; padding: .35rem .5rem; font-size: .85rem; border-radius: .25rem; }
+.versions a:hover, .versions a[aria-current] { background: var(--soft); }
 .layout { display: grid; grid-template-columns: 12.25rem minmax(0, 1fr); gap: clamp(1.5rem, 3.3vw, 4rem); }
 .sidebar nav { position: sticky; top: 1.4rem; display: grid; gap: .3rem; margin-top: 2rem; }
 .sidebar a { display: flex; align-items: baseline; gap: .8rem; text-decoration: none; color: var(--muted); padding: .55rem .7rem; border-radius: .4rem; }
@@ -119,6 +124,7 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6
   .hero { grid-template-columns: minmax(0, 1fr); }
   .masthead { flex-wrap: wrap; }
   .utilities { flex-wrap: wrap; gap: .4rem; }
+  .version-prefix { display: none; }
   .sidebar a { padding: .4rem; gap: .4rem; }
 }
 @media (prefers-reduced-motion: no-preference) {

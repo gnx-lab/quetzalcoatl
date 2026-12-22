@@ -1,0 +1,20 @@
+<header class="page-title">
+  <p class="eyebrow">EDICIÓN ANTERIOR / CORTE DOCUMENTAL</p>
+  <h1>Fijar las fronteras antes de construir</h1>
+  <p class="lead">El primer corte lean separó la documentación del runtime. Su objetivo era comprobar qué parte de Quetzal podía operarse desde un LXC no privilegiado sin ampliar permisos ni cambiar el anfitrión.</p>
+  <p class="micro">Revisión documental 095e1e7 · no es una versión de software</p>
+</header>
+<section class="chapter" aria-labelledby="alcance">
+  <h2 id="alcance">Qué proponía Lean 01</h2>
+  <div class="tiles">
+    <article><h3>LXC acotado</h3><p>Configurar un guest ya autorizado con shell fijo, Podman y systemd. No reconstruir el plano privilegiado ni reimplementar el instalador Windows en shell.</p></article>
+    <article><h3>Host KVM aparte</h3><p>Evaluar Access en el LXC contra un Quetzal Runtime existente en Linux x86_64 con KVM. Un Quadlet no convierte al LXC en anfitrión de microVMs.</p></article>
+    <article><h3>Pruebas antes de ampliar</h3><p>Observar propiedad del guest, verificación de artefactos, rechazo de acceso no autorizado, revocación y conservación de estado.</p></article>
+  </div>
+</section>
+<aside class="callout">
+  <p class="eyebrow">QUÉ CAMBIÓ EN LEAN 02</p>
+  <h2>Del piloto de Access al nodo completo</h2>
+  <p>El MVP reincorpora MSI/Burn, pipe local, WSL2 Debian 13, HTTPS con Caddy y Proxmox propio. Ahora se propone Runtime dentro del LXC, sujeto a probar KVM y los dos escritorios. El piloto anterior no equivale a aceptar esa topología.</p>
+  <a href="index.html">Abrir el MVP actual →</a>
+</aside>
