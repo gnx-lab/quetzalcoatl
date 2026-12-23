@@ -1,0 +1,9 @@
+[package]
+name = "quetzalcoatl-preflight"
+version = "0.2.0-beta.1"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "QuetzalcoatlPreflight"
+path = "src/main.rs"

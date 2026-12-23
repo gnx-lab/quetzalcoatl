@@ -3,7 +3,7 @@
   <h2 id="empezar">De la guía al nodo</h2>
   <div class="tiles">
     <article><p class="eyebrow">01 / REVISAR</p><h3>Documentación lista para recorrer</h3><p>Consulta el catálogo, la arquitectura y los pasos de instalación. El selector cambia entre el MVP y el borrador beta.</p><a href="#evidencia">Ver capturas y evidencia →</a></article>
-    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>Comprueba tu versión con <code>wsl --version</code> y prepara la virtualización. Setup comprobará el entorno efectivo antes de instalar.</p><a href="#entrega">Ver el alcance offline →</a></article>
+    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>El EXE de preflight comprueba plataforma e hipervisor y reporta la versión de WSL. La verificación es de solo lectura.</p><a href="implementacion.html#preflight">Ver el preflight →</a></article>
     <article><p class="eyebrow">03 / INSTALAR LA BETA</p><h3>Validar el instalable y arrancar</h3><p>En preparación. Al publicar la beta, verifica el manifiesto y la firma del paquete, instala desde el layout local y comprueba el nodo con <code>gnx status</code> y <code>gnx start</code>.</p><a href="#b5">Consultar la puerta de publicación →</a></article>
   </div>
 </section>
@@ -18,7 +18,7 @@
   <ol class="gates">
     <li><span>C1</span><div><h3>Windows y WSL2 Trixie</h3><p>MSI/Burn, pipe local y raíz dedicada. Si WSL2 no está disponible, el instalador falla antes de crear la cuenta, el servicio o la distro; no descarga ni reinicia automáticamente.</p><a href="capacidades.html#win-01">Ver el contrato de instalación →</a></div></li>
     <li><span>C2</span><div><h3>Caddy y un nodo PVE propio</h3><p>Quadlets en WSL, HTTPS local y gestión de un nodo con las herramientas CLI nativas de Proxmox. Un nodo no implica peers, quorum o HA.</p><a href="arquitectura.html#pve">Ver la frontera PVE →</a></div></li>
-    <li><span>C3</span><div><h3>Stack Quetzal fijo</h3><p>LXC Trixie no privilegiado; Runtime usa systemd y Access usa Quadlet. El perfil se acepta con dos escritorios funcionando bajo sus restricciones reales.</p><a href="capacidades.html#qtz-01">Ver el bloqueante KVM →</a></div></li>
+    <li><span>C3</span><div><h3>Perfiles activados por el operador</h3><p>Access usa Quadlet. Runtime tiene un perfil LXC aceptado por separado, con dos escritorios funcionando bajo las restricciones reales del entorno.</p><a href="implementacion.html#workloads">Ver la activación de workloads →</a></div></li>
     <li><span>C4</span><div><h3>Continuidad, paquete y release</h3><p>Reinstalación y conservación de datos con candidatos de esta serie. Publicar como Latest solo el instalable exacto que pasó aceptación; no probar ni migrar 0.0.43 para arrancar.</p><a href="#b5">Ver la puerta de publicación →</a></div></li>
   </ol>
 </section>

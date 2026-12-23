@@ -1,6 +1,6 @@
 # Auditoría del core de Quetzalcóatl
 
-[Primeros pasos](../README.md) · [Arquitectura y datos del MVP](MVP.md)
+[Primeros pasos](../README.md) · [Implementación HTML](local/implementacion.html)
 
 ## Base y fuerza de la evidencia
 

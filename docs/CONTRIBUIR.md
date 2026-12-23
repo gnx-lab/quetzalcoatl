@@ -1,6 +1,6 @@
 # Contribuir a Quetzalcóatl
 
-[Primeros pasos](../README.md) · [MVP](MVP.md) · [Registro](CAPACIDADES.md)
+[Primeros pasos](../README.md) · [Implementación HTML](local/implementacion.html) · [Registro HTML](local/capacidades.html)
 
 ## Ramas y PR
 
@@ -25,8 +25,8 @@ git switch --no-track -c docs/criterios-lxc origin/main
 
 ## Contrato de documentación
 
-- `README.md` es la entrada para usuarios; `MVP.md` contiene arquitectura, alcance y aceptación; `CAPACIDADES.md` es la fuente del catálogo; `CONSTRUCCION.md` pertenece a la rama beta y guía la ejecución. Mantener la auditoría como registro histórico. Los HTML y recursos del sitio viven en `docs/local/`.
-- Pages describe el proyecto sin depender de referencias externas ni del runtime. Su catálogo se genera del Markdown; no mantener un segundo inventario. El HTML exportado se puede leer sin JavaScript.
+- `README.md` es un índice operativo; las plantillas de `docs/local/src/` son la única fuente para el catálogo, la arquitectura, el alcance y el plan. La auditoría sigue como registro histórico. Los HTML completos y sus recursos viven en `docs/local/`.
+- Pages describe el proyecto sin consultar el runtime. El HTML exportado se puede leer sin JavaScript.
 - Editar las plantillas `docs/local/src/*.tmpl` y regenerar los HTML con `python docs/local/build.py`; no editar las páginas generadas a mano. `--check --export RUTA_NUEVA` valida el catálogo y los enlaces, comprueba que los HTML están al día y exporta solo páginas y recursos públicos. Abrir `docs/local/index.html` en escritorio y móvil. GitHub Actions valida el PR y despliega desde `main`.
 - No añadir runtime, binarios ni workflows de instalación en un PR documental. No publicar credenciales, información de instancias reales ni evidencias con datos privados.
 

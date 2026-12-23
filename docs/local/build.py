@@ -1,11 +1,9 @@
 """Validate and export the static documentation, without third-party packages."""
 
 import argparse
-from collections import defaultdict
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-import re
 from string import Template
 from urllib.parse import urlsplit
 
@@ -16,13 +14,13 @@ PAGES = {
     "capacidades.html": ("Capacidades", "Inventario de capacidades, su estado y sus límites."),
     "arquitectura.html": ("Arquitectura", "Recorrido desde el instalador Windows hasta el escritorio Quetzal."),
     "validacion.html": ("Validación", "Entrega offline, gates de aceptación y publicación beta."),
+    "implementacion.html": ("Implementación", "Árbol, insumos, actualizaciones y activación de workloads."),
 }
 PREVIOUS = "lean-01.html"
 MVP_SITE = "https://gnx-lab.github.io/quetzalcoatl/"
 EDITIONS = {MVP_SITE: "MVP lean · main", "index.html": "0.2.0-beta.1 · borrador"}
 ASSETS = ("brand.css", "site.js", "logo.webp", "evidencia-desktop.webp", "evidencia-mobile.webp")
 STATES = ("Base propuesta", "Prueba decisiva", "Histórico", "Exploración", "Verificado")
-HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Contexto de uso |"
 
 
 def read(name):
@@ -33,23 +31,23 @@ def template(name):
     return (SOURCE / f"{Path(name).stem}.tmpl").read_text(encoding="utf-8")
 
 
-def catalog():
-    rows = [line for line in read("../CAPACIDADES.md").splitlines() if line.startswith("|")]
-    if len(rows) < 3 or rows[0] != HEADER or rows[1] != "| --- | --- | --- | --- | --- | --- |":
-        raise ValueError("Encabezado inválido en CAPACIDADES.md")
-    groups = defaultdict(list)
-    seen = set()
-    for row in rows[2:]:
-        fields = row.split("|")
-        if len(fields) != 8 or fields[-1]:
-            raise ValueError(f"Fila del registro inválida: {row}")
-        key, area, state, name, text, context = (field.strip() for field in fields[1:-1])
-        if (not re.fullmatch(r"[A-Z]+-\d{2}", key) or key in seen or state not in STATES
-                or not all((area, name, text, context))):
-            raise ValueError(f"Capacidad inválida o duplicada: {row}")
-        seen.add(key)
-        groups[area].append((key, state, name, text, context))
-    return groups, len(seen)
+class Catalog(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.areas = {}
+        self.states = set()
+        self.count = 0
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "section" and "data-area" in attrs:
+            self.areas[attrs["data-area"]] = None
+        if tag == "article" and "feature" in attrs.get("class", "").split():
+            state = attrs.get("data-state")
+            if state not in STATES:
+                raise ValueError(f"Estado desconocido en el catálogo: {state}")
+            self.states.add(state)
+            self.count += 1
 
 
 def selector(label, kind, items):
@@ -63,24 +61,14 @@ def selector(label, kind, items):
 
 
 def catalog_html():
-    groups, count = catalog()
-    sections = []
-    for number, (area, features) in enumerate(groups.items(), 1):
-        cards = []
-        for key, state, name, text, context in features:
-            evidence = '<a href="validacion.html#evidencia">Ver captura y prueba →</a>' if key == "REL-03" else ""
-            cards.append(
-                f'<article class="feature" id="{key.lower()}" data-state="{escape(state)}">'
-                f'<p class="eyebrow"><span class="feature-id">{key}</span>'
-                f'<span class="state">{escape(state)}</span></p><h4>{escape(name)}</h4>'
-                f'<p>{escape(text)}</p><p class="context">{escape(context)}</p>{evidence}</article>'
-            )
-        sections.append(
-            f'<section class="group" data-area="{escape(area)}" aria-labelledby="area-{number}">'
-            f'<h3 id="area-{number}">{escape(area)}</h3><div class="tiles">{"".join(cards)}</div></section>'
-        )
-    filters = selector("Área", "area", groups) + selector("Estado", "state", STATES)
-    return Template(template("capacidades.html")).substitute(count=count, groups="\n".join(sections), filters=filters)
+    source = template("capacidades.html")
+    catalog = Catalog()
+    catalog.feed(source)
+    catalog.close()
+    filters = selector("Área", "area", catalog.areas) + selector(
+        "Estado", "state", (state for state in STATES if state in catalog.states)
+    )
+    return Template(source).substitute(count=catalog.count, filters=filters)
 
 
 def render():
