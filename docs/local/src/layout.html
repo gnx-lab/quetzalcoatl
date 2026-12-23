@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generado por build.py; editar las plantillas de src/. -->
+<!-- Generado por build.py; editar las fuentes HTML de src/. -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -8,19 +8,19 @@
   <meta name="description" content="$description">
   <title>$title · Quetzalcóatl</title>
   <link rel="stylesheet" href="brand.css">
-  <script src="site.js" defer></script>
+  $styles
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="top">
     <div class="frame masthead">
-      <a class="wordmark" href="index.html"><img class="mark" src="logo.webp" alt="" width="40" height="40"><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
+      <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
           <summary><span class="version-prefix">Versión documental · </span>$edition</summary>
           <nav aria-label="Versiones documentales">$editions</nav>
         </details>
-        <button type="button" id="theme" aria-pressed="false" hidden>Tema oscuro</button>
+        <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
     </div>
   </header>

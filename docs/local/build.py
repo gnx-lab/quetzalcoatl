@@ -15,12 +15,27 @@ PAGES = {
     "arquitectura.html": ("Arquitectura", "Recorrido desde el instalador Windows hasta el escritorio Quetzal."),
     "validacion.html": ("Validación", "Entrega offline, gates de aceptación y publicación beta."),
     "implementacion.html": ("Implementación", "Árbol, insumos, actualizaciones y activación de workloads."),
+    "contribuir.html": ("Contribuir", "Flujo de cambios y contrato documental."),
 }
 PREVIOUS = "lean-01.html"
 MVP_SITE = "https://gnx-lab.github.io/quetzalcoatl/"
 EDITIONS = {MVP_SITE: "MVP lean · main", "index.html": "0.2.0-beta.1 · borrador"}
-ASSETS = ("brand.css", "site.js", "logo.webp", "evidencia-desktop.webp", "evidencia-mobile.webp")
-STATES = ("Base propuesta", "Prueba decisiva", "Histórico", "Exploración", "Verificado")
+ASSETS = ("brand.css",)
+ARCHIVE = "https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/"
+REFERENCES = {
+    "https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_13_Trixie",
+    "https://pve.proxmox.com/pve-docs/chapter-pvecm.html",
+    "https://learn.microsoft.com/en-us/windows/wsl/wsl-config",
+}
+STATES = {
+    "Verificado": "resultado observado en el alcance indicado",
+    "Implementado": "presente en el código; sin aceptación en el entorno objetivo",
+    "Prueba decisiva": "el resultado de esta prueba decide si avanzar",
+    "Bloqueado": "no se puede aceptar hasta resolver el bloqueante indicado",
+    "Base propuesta": "contrato de diseño; no acredita implementación",
+    "Histórico": "referencia 0.0.43; no cuenta como avance de la beta",
+    "Exploración": "investigación; sin compromiso de entrega",
+}
 
 
 def read(name):
@@ -28,14 +43,14 @@ def read(name):
 
 
 def template(name):
-    return (SOURCE / f"{Path(name).stem}.tmpl").read_text(encoding="utf-8")
+    return (SOURCE / name).read_text(encoding="utf-8")
 
 
 class Catalog(HTMLParser):
     def __init__(self):
         super().__init__()
         self.areas = {}
-        self.states = set()
+        self.states = dict.fromkeys(STATES, 0)
         self.count = 0
 
     def handle_starttag(self, tag, attributes):
@@ -46,18 +61,25 @@ class Catalog(HTMLParser):
             state = attrs.get("data-state")
             if state not in STATES:
                 raise ValueError(f"Estado desconocido en el catálogo: {state}")
-            self.states.add(state)
+            self.states[state] += 1
             self.count += 1
 
 
 def selector(label, kind, items):
-    options = [("", "Todas" if kind == "area" else "Todos"), *((item, item) for item in items)]
-    buttons = "".join(
-        f'<button type="button" data-kind="{kind}" data-value="{escape(value)}" '
-        f'aria-pressed="{str(not value).lower()}">{escape(text)}</button>'
-        for value, text in options
-    )
-    return f'<fieldset><legend>{label}</legend><div class="choices">{buttons}</div></fieldset>'
+    controls = [f'<label><input type="radio" name="{kind}" checked> {"Todas" if kind == "area" else "Todos"}</label>']
+    rules = []
+    for index, item in enumerate(items, 1):
+        control = f"filter-{kind}-{index}"
+        value = escape(item)
+        controls.append(f'<label><input type="radio" name="{kind}" id="{control}"> {value}</label>')
+        matching = f'[data-{kind}="{value}"]'
+        hidden = (
+            f'.group:not({matching}, :has(.feature:target))' if kind == "area" else
+            f'.group:not(:has({matching}, .feature:target)), '
+            f'#registro:has(#{control}:checked) .feature:not({matching}, :target)'
+        )
+        rules.append(f"#registro:has(#{control}:checked) {hidden} {{ display: none; }}")
+    return f'<fieldset><legend>{label}</legend><div class="choices">{"".join(controls)}</div></fieldset>', rules
 
 
 def catalog_html():
@@ -65,10 +87,16 @@ def catalog_html():
     catalog = Catalog()
     catalog.feed(source)
     catalog.close()
-    filters = selector("Área", "area", catalog.areas) + selector(
-        "Estado", "state", (state for state in STATES if state in catalog.states)
+    area, area_rules = selector("Área", "area", catalog.areas)
+    state, state_rules = selector("Estado", "state", (name for name, count in catalog.states.items() if count))
+    legend = "\n  ".join(
+        f'<span data-state="{state}"><strong>{state} ({catalog.states[state]})</strong> · {description}</span>'
+        for state, description in STATES.items()
     )
-    return Template(source).substitute(count=catalog.count, filters=filters)
+    return (
+        Template(source).substitute(count=catalog.count, filters=area + state, legend=legend),
+        "<style>\n" + "\n".join(area_rules + state_rules) + "\n</style>",
+    )
 
 
 def render():
@@ -86,11 +114,11 @@ def render():
         for href, label in EDITIONS.items():
             current = ' aria-current="true"' if href == edition else ""
             editions.append(f'<a href="{href}"{current}>{label}</a>')
-        content = catalog_html() if name == "capacidades.html" else template(name)
+        content, styles = catalog_html() if name == "capacidades.html" else (template(name), "")
         label = "Corte inicial · archivo" if name == PREVIOUS else EDITIONS[edition]
         files[name] = layout.substitute(title=title, description=description, edition=label,
                                         editions="\n".join(editions), navigation="\n".join(navigation),
-                                        content=content)
+                                        content=content, styles=styles)
     return files
 
 
@@ -119,7 +147,7 @@ def check(files):
         pages[filename] = parser
     for filename, parser in pages.items():
         for url in parser.links:
-            if url == MVP_SITE:
+            if url == MVP_SITE or url in REFERENCES or url.startswith(ARCHIVE):
                 continue
             link = urlsplit(url)
             target = link.path or filename

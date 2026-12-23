@@ -1,0 +1,62 @@
+<header class="page-title"><p class="eyebrow">04 / ENTREGA Y VALIDACIÓN</p><h1>Primeros pasos</h1><p class="lead">Empieza por la documentación navegable. Después prepara el anfitrión y revisa la evidencia que acompaña cada fase de la beta.</p></header>
+<section id="primeros-pasos" class="chapter" aria-labelledby="empezar">
+  <h2 id="empezar">De la guía al nodo</h2>
+  <div class="tiles">
+    <article><p class="eyebrow">01 / REVISAR</p><h3>Documentación lista para recorrer</h3><p>Consulta el catálogo, la arquitectura y los pasos de instalación. El selector cambia entre el MVP y el borrador beta.</p><a href="#evidencia">Ver capturas y evidencia →</a></article>
+    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>El EXE de preflight comprueba plataforma e hipervisor y reporta la versión de WSL. La verificación es de solo lectura.</p><a href="implementacion.html#preflight">Ver el preflight →</a></article>
+    <article><p class="eyebrow">03 / INSTALAR LA BETA</p><h3>Validar el instalable y arrancar</h3><p>En preparación. Al publicar la beta, verifica el manifiesto y la firma del paquete, instala desde el layout local y comprueba el nodo con <code>gnx status</code> y <code>gnx start</code>.</p><a href="#b5">Consultar la puerta de publicación →</a></article>
+  </div>
+</section>
+<section id="entrega" class="chapter" aria-labelledby="offline"><h2 id="offline">Qué significa instalar offline</h2><div class="tiles">
+  <article><span class="eyebrow">PREPARAR</span><h3>Windows 11 x64</h3><p>Virtualización y WSL2 preaprovisionadas por separado. El setup debe indicar un prerrequisito ausente sin descargarlo ni cambiar el host.</p></article>
+  <article><span class="eyebrow">VERIFICAR</span><h3>Un paquete completo</h3><p>Setup y sidecars locales si aplican, firma y manifiesto; dos raíces Debian 13, imágenes OCI fijadas, Runtime y su plantilla. No instalar desde un tag mutable.</p></article>
+  <article><span class="eyebrow">APLICAR</span><h3>Sin abrir internet</h3><p>Probar con salida externa bloqueada antes de instalar, no con cachés llenas de una ejecución previa. APT, pulls y ACME no forman parte del arranque.</p></article>
+</div></section>
+<section id="construccion" class="chapter" aria-labelledby="cortes">
+  <p class="eyebrow">CONSTRUCCIÓN / 0.2.0-BETA.1</p>
+  <h2 id="cortes">Un incremento que se pueda usar</h2>
+  <ol class="gates">
+    <li><span>C1</span><div><h3>Windows y WSL2 Trixie</h3><p>MSI/Burn, pipe local y raíz dedicada. Si WSL2 no está disponible, el instalador falla antes de crear la cuenta, el servicio o la distro; no descarga ni reinicia automáticamente.</p><a href="capacidades.html#win-01">Ver el contrato de instalación →</a></div></li>
+    <li><span>C2</span><div><h3>PVE-1 OCI; PVE-2 en LXC</h3><p>Un OCI en WSL basta para el corte actual. El segundo nodo requiere un LXC dedicado antes de probar la unión o el quorum.</p><a href="implementacion.html#pve-oci">Ver cómo se separan los nodos →</a></div></li>
+    <li><span>C3</span><div><h3>Servicios base en WSL</h3><p>Quadlets de Proxmox, Caddy para HTTPS y Quetzal Access/Fungi. El Runtime se acepta por separado en su LXC.</p><a href="implementacion.html#quadlets-wsl">Ver el alcance de WSL y del cliente →</a></div></li>
+    <li><span>C4</span><div><h3>Continuidad, paquete y release</h3><p>Reinstalación y conservación de datos con candidatos de esta serie. Publicar como Latest solo el instalable exacto que pasó aceptación; no probar ni migrar 0.0.43 para arrancar.</p><a href="#b5">Ver la puerta de publicación →</a></div></li>
+  </ol>
+</section>
+<section class="chapter" aria-labelledby="gates"><p class="eyebrow">GATES / B0–B5</p><h2 id="gates">Evidencia necesaria</h2><ol class="gates">
+  <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
+  <li id="b1"><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
+  <li id="b2"><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><p>En laboratorio se comprobaron dos registros WSL distintos por perfil aunque compartan nombre. En un perfil host limpio, la distro del nodo no debe aparecer en <code>wsl --list --verbose</code>; sí debe aparecer bajo la cuenta técnica. Falta comprobar el selector de sesión visualmente y repetir el recorrido con el candidato exacto.</p><a href="implementacion.html#registro-wsl">Distinguir el registro técnico de las copias de laboratorio →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Dos escritorios simultáneos por el panel del Runtime y restauración desde un respaldo fuera del VHD verificados. Faltan publicación y revocación por Access, Caddy/HTTPS y expiración de las reglas de salida.</p><a href="#b3-evidencia">Ver pruebas y diagnóstico noVNC →</a></div></li>
+  <li id="b4"><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
+  <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
+</ol></section>
+<section id="b0-evidencia" class="chapter" aria-labelledby="b0-evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / LABORATORIO · 23 DIC 2026</p>
+  <h2 id="b0-evidencia-titulo">Un escritorio en el LXC no privilegiado</h2>
+  <p>Windows 11 build 26300.10251, WSL 2.7.14, kernel <code>6.18.33.2-microsoft-standard-WSL2</code>. PVE 9.2.21 (OCI <code>sha256:3da7e2c7056c6fd80a5995e3486698c0a7c2563a09e3f7d3996e0f3027d7d28e</code>), plantilla oficial Debian 13 amd64 13.6-1 y Runtime Quetzal 0.1.0-beta.7 comprobados contra sus sumas antes de instalar. Se usó una WSL de laboratorio, no la del perfil técnico del candidato.</p>
+  <ul>
+    <li><strong>Frontera PVE:</strong> QMP informó KVM <code>enabled: true</code> y <code>present: true</code>. El OCI de prueba arrancó systemd, con red desconectada y PID privado, sin <code>--privileged</code>. Se probaron <code>SYS_ADMIN</code>, <code>MKNOD</code>, <code>NET_ADMIN</code> y <code>SYS_PTRACE</code> en el OCI exterior, con KVM, FUSE y TUN explícitos. Sin <code>MKNOD</code> falló la creación del dispositivo; antes de añadir <code>SYS_PTRACE</code> falló la lectura de <code>proc/cpuinfo</code> en LXCFS. No es una política de permisos aprobada para el instalador.</li>
+    <li><strong>Dentro del guest:</strong> <code>unprivileged: 1</code>, UID 0 mapeado a 100000. La sonda ejecutó HLT mediante KVM; se creó una interfaz TAP, se instaló una regla nftables y una escritura a disco pasó <code>fsync</code> y lectura de retorno.</li>
+    <li><strong>Escritorio:</strong> Firecracker emitió <code>FC_BROWSER_READY</code> para una sesión Chromium. CDP devolvió Chrome 156 y un target de página. El servicio de noVNC de la microVM devolvió HTTP 200; la misma ruta por el puente loopback del LXC agotó el tiempo de espera. No se verificaron conexión VNC por el panel ni dos escritorios.</li>
+  </ul>
+  <p><strong>Alcance:</strong> B0 verifica la viabilidad de la topología de laboratorio, no la aceptación del instalador offline (<a href="#b2">B2</a>) ni el stack de dos sesiones (<a href="#b3">B3</a>).</p>
+</section>
+<section id="b3-evidencia" class="chapter" aria-labelledby="b3-evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 PARCIAL · LABORATORIO</p>
+  <h2 id="b3-evidencia-titulo">Dos escritorios por el panel del Runtime</h2>
+  <ul>
+    <li><strong>Puente TCP directo:</strong> el puerto de noVNC escuchaba en <code>127.0.0.1:6080</code>; nftables y la lista del puente solo permitían <code>192.168.0.0/16</code>. El timeout de loopback era un rechazo por configuración, no una caída del servidor noVNC de la microVM. No se amplió la lista ni se publicó ese puerto.</li>
+    <li><strong>Ruta del panel:</strong> <code>/sessions/{name}/viewer/ws</code> usa su propia autorización de sesión y conecta al <code>/websockify</code> de la microVM, sin usar el puerto TCP directo de loopback. Dos sesiones simultáneas negociaron el WebSocket y autenticaron RFB con contraseñas diferentes; ambas entregaron un framebuffer de 1440 × 900. Se rechazaron el origen ajeno, la cookie cruzada y la contraseña del otro escritorio.</li>
+    <li><strong>Restauración:</strong> un snapshot del segundo escritorio restauró Chromium y mantuvo su contraseña. Cambió su PID y se invalidó el permiso anterior del visor; el primer escritorio conservó PID y permiso. Esto prueba la restauración local y la revocación de ese permiso, no la retirada de una publicación Access.</li>
+  </ul>
+  <p><strong>Respaldo fuera del VHD:</strong> se exportaron memoria, estado y disco del snapshot a un archivo en Windows, se comprobó su SHA-256 y se reimportó como otro snapshot sin borrar el original. Chromium volvió a responder tras restaurarlo y el otro escritorio mantuvo su PID. El archivo estaba fuera del VHD, pero en el mismo equipo; no es prueba de recuperación ante pérdida del host.</p>
+  <p><strong>Pendiente:</strong> probar acceso desde el operador por Caddy/HTTPS, revocar una publicación Access sin afectar la otra y observar la expiración de 300 s en una petición nueva. No se amplió la red del laboratorio.</p>
+</section>
+<section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
+  <p class="lead">Las capturas son del corte documental anterior en Chromium. Sirven como referencia visual del recorrido, no como prueba del instalador, del runtime ni de la interfaz actual.</p>
+  <ul>
+    <li><a href="https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/docs/local/evidencia-desktop.webp">Captura archivada · portada de escritorio</a></li>
+    <li><a href="https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/docs/local/evidencia-mobile.webp">Captura archivada · filtro del catálogo en móvil</a></li>
+  </ul>
+</section>
