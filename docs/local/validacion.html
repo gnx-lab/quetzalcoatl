@@ -14,7 +14,7 @@
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="top">
     <div class="frame masthead">
-      <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
+      <a class="wordmark" href="index.html"><img class="mark" src="logo.webp" alt="" width="40" height="40"><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
           <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · borrador</summary>
@@ -36,7 +36,15 @@
       </nav>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="page-title"><p class="eyebrow">04 / ENTREGA Y VALIDACIÓN</p><h1>Publicar después de probar</h1><p class="lead">Una compilación verde no acredita un instalador, y un instalador no acredita dos escritorios ni conservación de datos.</p></header>
+      <header class="page-title"><p class="eyebrow">04 / ENTREGA Y VALIDACIÓN</p><h1>Primeros pasos</h1><p class="lead">Empieza por la documentación navegable. Después prepara el anfitrión y revisa la evidencia que acompaña cada fase de la beta.</p></header>
+<section id="primeros-pasos" class="chapter" aria-labelledby="empezar">
+  <h2 id="empezar">De la guía al nodo</h2>
+  <div class="tiles">
+    <article><p class="eyebrow">01 / REVISAR</p><h3>Documentación lista para recorrer</h3><p>Consulta el catálogo, la arquitectura y los pasos de instalación. El selector cambia entre el MVP y el borrador beta.</p><a href="#evidencia">Ver capturas y evidencia →</a></article>
+    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>Comprueba tu versión con <code>wsl --version</code> y prepara la virtualización. Setup comprobará el entorno efectivo antes de instalar.</p><a href="#entrega">Ver el alcance offline →</a></article>
+    <article><p class="eyebrow">03 / INSTALAR LA BETA</p><h3>Validar el instalable y arrancar</h3><p>En preparación. Al publicar la beta, verifica el manifiesto y la firma del paquete, instala desde el layout local y comprueba el nodo con <code>gnx status</code> y <code>gnx start</code>.</p><a href="#b5">Consultar la puerta de publicación →</a></article>
+  </div>
+</section>
 <section id="entrega" class="chapter" aria-labelledby="offline"><h2 id="offline">Qué significa instalar offline</h2><div class="tiles">
   <article><span class="eyebrow">PREPARAR</span><h3>Windows 11 x64</h3><p>Virtualización y WSL2 preaprovisionadas por separado. El setup debe indicar un prerrequisito ausente sin descargarlo ni cambiar el host.</p></article>
   <article><span class="eyebrow">VERIFICAR</span><h3>Un paquete completo</h3><p>Setup y sidecars locales si aplican, firma y manifiesto; dos raíces Debian 13, imágenes OCI fijadas, Runtime y su plantilla. No instalar desde un tag mutable.</p></article>
@@ -60,7 +68,14 @@
   <li><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
   <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
 </ol></section>
-<aside class="callout"><p class="eyebrow">ESTADO DEL SITIO</p><h2>El diseño ya se puede revisar.</h2><p>Esta documentación no accede a app.gnx ni a ningún nodo. No certifica hardware, redes físicas, aislamiento de producción o migraciones de datos.</p><a href="capacidades.html">Volver al registro de capacidades →</a></aside>
+<section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
+  <p class="lead">Prueba de interfaz en Chromium: navegación entre ediciones, catálogo y acceso a la guía, en escritorio y móvil. El instalador y el runtime tienen sus propias puertas de aceptación.</p>
+  <div class="evidence-grid">
+    <figure><a href="evidencia-desktop.webp"><img src="evidencia-desktop.webp" width="1440" height="940" loading="lazy" alt="Portada de escritorio: logo de Quetzalcóatl, recorrido por capas y acceso a Primeros pasos"></a><figcaption>Escritorio · 1440 px · identidad, capítulos y acceso a la guía</figcaption></figure>
+    <figure><a href="evidencia-mobile.webp"><img src="evidencia-mobile.webp" width="390" height="920" loading="lazy" alt="Catálogo móvil con el filtro Verificado, que muestra únicamente Documentación navegable"></a><figcaption>Móvil · 390 px · filtro Verificado y ficha REL-03</figcaption></figure>
+  </div>
+</section>
 
       <footer><span>QUETZALCÓATL / DISEÑO Y EVIDENCIA</span><a href="#main">Volver al inicio ↑</a></footer>
     </main>

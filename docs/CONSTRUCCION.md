@@ -1,6 +1,6 @@
 # Qué vamos a construir · 0.2.0-beta.1
 
-[Índice](README.md) · [MVP y límites](MVP.md) · [Capacidades](CAPACIDADES.md) · [Puertas de aceptación](plan.md)
+[Primeros pasos](../README.md) · [MVP](MVP.md) · [Capacidades](CAPACIDADES.md) · [Puertas de aceptación](MVP.md#de-la-construcción-a-latest)
 
 **Rama:** `release/0.2.0-beta.1` en `gnx-lab/quetzalcoatl`. **Estado:** diseño de implementación, sin instalador ni release publicada. `0.0.43` queda en archivo: conservar sus garantías observables y portar solo el código alcanzable que las implementa. Las comprobaciones se ejecutarán sobre el candidato nuevo; no hay que instalar ni validar una versión anterior para comenzar.
 
@@ -69,4 +69,4 @@ Un **nodo PVE único** con su configuración nativa de nodo (`pmxcfs` y vistas `
 
 ## Semántica de publicación
 
-`release/0.2.0-beta.1` es una rama temporal para integrar cambios trazables. `v0.2.0-beta.1` es el tag reservado para los bytes aceptados. Primera familia MSI `0.2.1`, separada del legado. El candidato puede existir en un borrador; `/releases/latest` se mueve **una vez** al publicar los assets exactos verificados como release regular cuyo nombre deja claro beta. No subir un ejecutable provisional, ni sustituir assets ya descargados. Pages publica solo documentación de `main`, nunca el contenido ejecutable de esta rama.
+`release/0.2.0-beta.1` es una rama temporal para integrar cambios trazables. `v0.2.0-beta.1` es el tag reservado para los bytes aceptados. Primera familia MSI `0.2.1`, separada del legado. El candidato puede existir en borrador; `/releases/latest` se mueve al publicar los archivos exactos verificados como release regular cuyo nombre deja claro beta. Pages presenta el MVP de `main` y una vista estática de este borrador en `/beta/`, separada del instalador.

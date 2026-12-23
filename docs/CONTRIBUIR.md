@@ -1,6 +1,6 @@
 # Contribuir a Quetzalcóatl
 
-[Índice](README.md) · [Plan](plan.md)
+[Primeros pasos](../README.md) · [MVP](MVP.md) · [Registro](CAPACIDADES.md)
 
 ## Ramas y PR
 
@@ -25,10 +25,18 @@ git switch --no-track -c docs/criterios-lxc origin/main
 
 ## Contrato de documentación
 
-- Fuera de `docs/local/`, mantener los documentos en Markdown. `docs/README.md` es el índice de GitHub y `docs/CAPACIDADES.md` es la fuente del catálogo. Los HTML, CSS, JS progresivo y el exportador Python son estáticos y viven en `docs/local/`.
+- `README.md` es la entrada para usuarios; `MVP.md` contiene arquitectura, alcance y aceptación; `CAPACIDADES.md` es la fuente del catálogo; `CONSTRUCCION.md` pertenece a la rama beta y guía la ejecución. Mantener la auditoría como registro histórico. Los HTML y recursos del sitio viven en `docs/local/`.
 - Pages describe el proyecto sin depender de referencias externas ni del runtime. Su catálogo se genera del Markdown; no mantener un segundo inventario. El HTML exportado se puede leer sin JavaScript.
 - Editar las plantillas `docs/local/src/*.tmpl` y regenerar los HTML con `python docs/local/build.py`; no editar las páginas generadas a mano. `--check --export RUTA_NUEVA` valida el catálogo y los enlaces, comprueba que los HTML están al día y exporta solo páginas y recursos públicos. Abrir `docs/local/index.html` en escritorio y móvil. GitHub Actions valida el PR y despliega desde `main`.
 - No añadir runtime, binarios ni workflows de instalación en un PR documental. No publicar credenciales, información de instancias reales ni evidencias con datos privados.
+
+## Marco de congruencia antes de implementar
+
+1. **Identidad:** nombrar el servicio, recurso y dueño efectivos; una demo o un VMID específico no se convierte en producto.
+2. **Frontera:** seguir origen, autenticación, operación, estado y fallo. Si el paso exige cambiar el aislamiento del diseño, detener y decidir antes de programar.
+3. **Recorrido:** comprobar que README, MVP, ficha y UI describen el mismo paso y versión. Usar un responsable documental por afirmación y enlaces entre capas.
+4. **Evidencia:** registrar revisión, artefacto y entorno observado. Verde solo para una prueba concreta; fuente histórica, maqueta y documentación verificada no equivalen a instalador probado.
+5. **Entrega:** revisar HTML local y Pages en desktop/móvil; adjuntar capturas sintéticas. La captura prueba presentación, no KVM ni disponibilidad de un servicio.
 
 ## Archivo y recuperación del código
 

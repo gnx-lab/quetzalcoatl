@@ -20,9 +20,9 @@ PAGES = {
 PREVIOUS = "lean-01.html"
 MVP_SITE = "https://gnx-lab.github.io/quetzalcoatl/"
 EDITIONS = {MVP_SITE: "MVP lean · main", "index.html": "0.2.0-beta.1 · borrador"}
-ASSETS = ("brand.css", "site.js")
-STATES = ("Base propuesta", "Bloqueante", "Histórico", "Exploración")
-HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Límite |"
+ASSETS = ("brand.css", "site.js", "logo.webp", "evidencia-desktop.webp", "evidencia-mobile.webp")
+STATES = ("Base propuesta", "Prueba decisiva", "Histórico", "Exploración", "Verificado")
+HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Contexto de uso |"
 
 
 def read(name):
@@ -43,12 +43,12 @@ def catalog():
         fields = row.split("|")
         if len(fields) != 8 or fields[-1]:
             raise ValueError(f"Fila del registro inválida: {row}")
-        key, area, state, name, text, limit = (field.strip() for field in fields[1:-1])
+        key, area, state, name, text, context = (field.strip() for field in fields[1:-1])
         if (not re.fullmatch(r"[A-Z]+-\d{2}", key) or key in seen or state not in STATES
-                or not all((area, name, text, limit))):
+                or not all((area, name, text, context))):
             raise ValueError(f"Capacidad inválida o duplicada: {row}")
         seen.add(key)
-        groups[area].append((key, state, name, text, limit))
+        groups[area].append((key, state, name, text, context))
     return groups, len(seen)
 
 
@@ -67,11 +67,13 @@ def catalog_html():
     sections = []
     for number, (area, features) in enumerate(groups.items(), 1):
         cards = []
-        for key, state, name, text, limit in features:
+        for key, state, name, text, context in features:
+            evidence = '<a href="validacion.html#evidencia">Ver captura y prueba →</a>' if key == "REL-03" else ""
             cards.append(
                 f'<article class="feature" id="{key.lower()}" data-state="{escape(state)}">'
-                f'<p class="eyebrow">{key} · {escape(state)}</p><h4>{escape(name)}</h4>'
-                f'<p>{escape(text)}</p><p class="limit"><strong>Límite:</strong> {escape(limit)}</p></article>'
+                f'<p class="eyebrow"><span class="feature-id">{key}</span>'
+                f'<span class="state">{escape(state)}</span></p><h4>{escape(name)}</h4>'
+                f'<p>{escape(text)}</p><p class="context">{escape(context)}</p>{evidence}</article>'
             )
         sections.append(
             f'<section class="group" data-area="{escape(area)}" aria-labelledby="area-{number}">'
@@ -83,7 +85,7 @@ def catalog_html():
 
 def render():
     layout = Template(template("layout.html"))
-    files = {name: read(name) for name in ASSETS}
+    files = {name: (ROOT / name).read_bytes() for name in ASSETS}
     previous = ("Corte inicial", "Primera edición del rediseño documental lean.")
     for name, (title, description) in {**PAGES, PREVIOUS: previous}.items():
         chapters = {PREVIOUS: previous} if name == PREVIOUS else PAGES
@@ -157,7 +159,7 @@ def main():
         if args.export:
             args.export.mkdir(parents=True, exist_ok=False)
             for name, text in files.items():
-                (args.export / name).write_text(text, encoding="utf-8", newline="\n")
+                (args.export / name).write_bytes(text.encode("utf-8") if isinstance(text, str) else text)
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"{len(PAGES) + 1} páginas, {len(ASSETS)} recursos y {links} enlaces locales verificados")
