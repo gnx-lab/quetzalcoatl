@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python docs/local/build.py --export "$RUNNER_TEMP/quetzalcoatl-pages"
+      - run: python docs/local/build.py --check --export "$RUNNER_TEMP/quetzalcoatl-pages"
       - name: Add the static beta preview
         # Only copy generated public files; never execute branch code in this workflow.
         shell: bash
@@ -41,7 +41,8 @@ jobs:
           dest="$RUNNER_TEMP/quetzalcoatl-pages/beta"
           mkdir "$dest"
           git archive FETCH_HEAD docs/local/{index,capacidades,arquitectura,validacion}.html \
-            docs/local/brand.css docs/local/site.js | tar -xf - -C "$dest" --strip-components=2
+            docs/local/{brand.css,site.js,logo.webp,evidencia-desktop.webp,evidencia-mobile.webp} \
+            | tar -xf - -C "$dest" --strip-components=2
           echo "Beta preview: $PREVIEW_REF @ $(git rev-parse FETCH_HEAD)"
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

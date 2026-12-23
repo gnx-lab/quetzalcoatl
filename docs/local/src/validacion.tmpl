@@ -1,0 +1,40 @@
+<header class="page-title"><p class="eyebrow">04 / ENTREGA Y VALIDACIÓN</p><h1>Primeros pasos</h1><p class="lead">Empieza por la documentación navegable. Después prepara el anfitrión y revisa la evidencia que acompaña cada fase de la beta.</p></header>
+<section id="primeros-pasos" class="chapter" aria-labelledby="empezar">
+  <h2 id="empezar">De la guía al nodo</h2>
+  <div class="tiles">
+    <article><p class="eyebrow">01 / REVISAR</p><h3>Documentación lista para recorrer</h3><p>Consulta el catálogo, la arquitectura y los pasos de instalación. El selector cambia entre el MVP y el borrador beta.</p><a href="#evidencia">Ver capturas y evidencia →</a></article>
+    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>Comprueba tu versión con <code>wsl --version</code> y prepara la virtualización. Setup comprobará el entorno efectivo antes de instalar.</p><a href="#entrega">Ver el alcance offline →</a></article>
+    <article><p class="eyebrow">03 / INSTALAR LA BETA</p><h3>Validar el instalable y arrancar</h3><p>En preparación. Al publicar la beta, verifica el manifiesto y la firma del paquete, instala desde el layout local y comprueba el nodo con <code>gnx status</code> y <code>gnx start</code>.</p><a href="#b5">Consultar la puerta de publicación →</a></article>
+  </div>
+</section>
+<section id="entrega" class="chapter" aria-labelledby="offline"><h2 id="offline">Qué significa instalar offline</h2><div class="tiles">
+  <article><span class="eyebrow">PREPARAR</span><h3>Windows 11 x64</h3><p>Virtualización y WSL2 preaprovisionadas por separado. El setup debe indicar un prerrequisito ausente sin descargarlo ni cambiar el host.</p></article>
+  <article><span class="eyebrow">VERIFICAR</span><h3>Un paquete completo</h3><p>Setup y sidecars locales si aplican, firma y manifiesto; dos raíces Debian 13, imágenes OCI fijadas, Runtime y su plantilla. No instalar desde un tag mutable.</p></article>
+  <article><span class="eyebrow">APLICAR</span><h3>Sin abrir internet</h3><p>Probar con salida externa bloqueada antes de instalar, no con cachés llenas de una ejecución previa. APT, pulls y ACME no forman parte del arranque.</p></article>
+</div></section>
+<section id="construccion" class="chapter" aria-labelledby="cortes">
+  <p class="eyebrow">CONSTRUCCIÓN / 0.2.0-BETA.1</p>
+  <h2 id="cortes">Un incremento que se pueda usar</h2>
+  <ol class="gates">
+    <li><span>C1</span><div><h3>Windows y WSL2 Trixie</h3><p>MSI/Burn, pipe local y raíz dedicada. Si WSL2 no está disponible, el instalador falla antes de crear la cuenta, el servicio o la distro; no descarga ni reinicia automáticamente.</p><a href="capacidades.html#win-01">Ver el contrato de instalación →</a></div></li>
+    <li><span>C2</span><div><h3>Caddy y un nodo PVE propio</h3><p>Quadlets en WSL, HTTPS local y gestión de un nodo con las herramientas CLI nativas de Proxmox. Un nodo no implica peers, quorum o HA.</p><a href="arquitectura.html#pve">Ver la frontera PVE →</a></div></li>
+    <li><span>C3</span><div><h3>Stack Quetzal fijo</h3><p>LXC Trixie no privilegiado; Runtime usa systemd y Access usa Quadlet. El perfil se acepta con dos escritorios funcionando bajo sus restricciones reales.</p><a href="capacidades.html#qtz-01">Ver el bloqueante KVM →</a></div></li>
+    <li><span>C4</span><div><h3>Continuidad, paquete y release</h3><p>Reinstalación y conservación de datos con candidatos de esta serie. Publicar como Latest solo el instalable exacto que pasó aceptación; no probar ni migrar 0.0.43 para arrancar.</p><a href="#b5">Ver la puerta de publicación →</a></div></li>
+  </ol>
+</section>
+<section class="chapter" aria-labelledby="gates"><p class="eyebrow">GATES / B0–B5</p><h2 id="gates">Evidencia necesaria</h2><ol class="gates">
+  <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>Registrar Windows/WSL/kernel, observar KVM y las operaciones de red y disco en el LXC real y arrancar un escritorio. Si falla, no hay beta de esta topología.</p><small>Bloqueante · no verificado</small></div></li>
+  <li><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
+  <li><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><small>Pendiente en este corte</small></div></li>
+  <li><span>B3</span><div><h3>Stack Quetzal real</h3><p>Dos escritorios simultáneos, contraseñas independientes, revocación de una sesión sin afectar a la otra, persistencia, backup y regla temporal de salida.</p><small>Pruebas existentes de Quetzal no acreditan esta topología</small></div></li>
+  <li><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
+  <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
+</ol></section>
+<section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
+  <p class="lead">Prueba de interfaz en Chromium: navegación entre ediciones, catálogo y acceso a la guía, en escritorio y móvil. El instalador y el runtime tienen sus propias puertas de aceptación.</p>
+  <div class="evidence-grid">
+    <figure><a href="evidencia-desktop.webp"><img src="evidencia-desktop.webp" width="1440" height="940" loading="lazy" alt="Portada de escritorio: logo de Quetzalcóatl, recorrido por capas y acceso a Primeros pasos"></a><figcaption>Escritorio · 1440 px · identidad, capítulos y acceso a la guía</figcaption></figure>
+    <figure><a href="evidencia-mobile.webp"><img src="evidencia-mobile.webp" width="390" height="920" loading="lazy" alt="Catálogo móvil con el filtro Verificado, que muestra únicamente Documentación navegable"></a><figcaption>Móvil · 390 px · filtro Verificado y ficha REL-03</figcaption></figure>
+  </div>
+</section>

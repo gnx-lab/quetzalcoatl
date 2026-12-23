@@ -1,6 +1,6 @@
 # Auditoría del core de Quetzalcóatl
 
-[Índice](README.md) · [Arquitectura objetivo](arquitectura.md) · [Datos y seguridad](datos-y-seguridad.md)
+[Primeros pasos](../README.md) · [Arquitectura y datos del MVP](MVP.md)
 
 ## Base y fuerza de la evidencia
 
@@ -41,7 +41,6 @@ Líneas físicas, incluidos comentarios y blancos; no son complejidad ni cobertu
 | [Servicios privados][priv] | Podman bridge, persistencia local, Pocket ID/OIDC, RustFS/S3 y NetBird; publicación fija tras registrar VMID/digest/MAC. | Alta humana concluida, CRUD S3, conectividad entre peers o un catálogo reutilizable. OIDC y S3 no son un canal administrativo. |
 | [Kluster][kluster] | Ejemplo de perfil de propósito específico con su propia aceptación. | El guest genérico: usa LXC privilegiado, ajustes de kernel compartido y acceso acotado a `/dev/kmsg`; no otorga KVM. |
 | [OpenUI][openui] y [Agent][agent] | Integraciones experimentales separadas del core; registran dependencias de ingress, modelo y almacenamiento. | Quetzal Runtime o una admisión genérica. Agent usa privilegio extra dentro de su guest para su escritorio; no se hereda. |
-| [Conexión a VM104][vm104] | Ejemplo histórico de acceso SSH autenticado y fijado para un laboratorio. | Interfaz de despliegue LXC o transferencia general de usuarios. |
 
 ## Hallazgos que cambian el diseño
 
@@ -72,7 +71,6 @@ Líneas físicas, incluidos comentarios y blancos; no son complejidad ni cobertu
 [kluster]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/stacks/kluster/README.md
 [openui]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/stacks/openui/README.md
 [agent]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/stacks/agent/README.md
-[vm104]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/docs/connect-vm104.md
 [pack]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/docs/packaging.md
 [prep-ci]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/scripts/prepare-ci-payload.ps1
 [build]: https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/scripts/build.ps1#L194-L229
