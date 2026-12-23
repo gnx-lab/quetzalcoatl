@@ -1,0 +1,13 @@
+[package]
+name = "quetzalcoatl-setup"
+version = "0.2.0-beta.1"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "QuetzalcoatlSetup"
+path = "src/main.rs"
+
+[dependencies]
+quetzalcoatl-preflight = { path = "../apps/preflight" }
+sha2 = "0.10.9"

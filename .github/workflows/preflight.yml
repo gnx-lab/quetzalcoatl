@@ -3,9 +3,9 @@ name: Windows preflight
 on:
   push:
     branches: ['release/0.2.0-beta.1']
-    paths: ['apps/preflight/**', '.github/workflows/preflight.yml']
+    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', '.github/workflows/preflight.yml']
   pull_request:
-    paths: ['apps/preflight/**', '.github/workflows/preflight.yml']
+    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', '.github/workflows/preflight.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,9 @@ jobs:
       - run: cargo fmt --check --manifest-path apps/preflight/Cargo.toml
       - run: cargo test --locked --manifest-path apps/preflight/Cargo.toml
       - run: cargo build --release --locked --manifest-path apps/preflight/Cargo.toml
+      - run: cargo fmt --check --manifest-path installer/Cargo.toml
+      - run: cargo test --locked --manifest-path installer/Cargo.toml
+      - run: cargo build --release --locked --manifest-path installer/Cargo.toml
       - name: Verify and collect the diagnostic executable
         shell: pwsh
         run: |

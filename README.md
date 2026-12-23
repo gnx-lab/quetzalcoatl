@@ -11,6 +11,20 @@ cargo build --release --locked --manifest-path apps/preflight/Cargo.toml --targe
 .\target\preflight\release\QuetzalcoatlPreflight.exe
 ```
 
+**Setup WSL2**, desde el layout de prueba que contiene `QuetzalcoatlSetup.exe` y `quetzalcoatl-trixie-amd64.tar.gz` en la misma carpeta:
+
+```powershell
+.\QuetzalcoatlSetup.exe --check
+.\QuetzalcoatlSetup.exe --install
+wsl --list --verbose
+```
+
+Diagnóstico GPU opcional desde el mismo layout:
+
+```powershell
+Get-Content -Raw .\gpu-check.sh | wsl.exe -d Quetzalcoatl --cd / --exec sh -s
+```
+
 **Documentación local**, con Python 3.12. Abre `docs/local/index.html` o exporta hacia un directorio nuevo:
 
 ```powershell

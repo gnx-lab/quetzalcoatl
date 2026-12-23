@@ -1,0 +1,12 @@
+FROM docker.io/library/debian:trixie-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea
+
+COPY wsl.conf /etc/wsl.conf
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ca-certificates dbus-user-session fuse-overlayfs libpam-systemd passt podman systemd-sysv uidmap \
+ && useradd --create-home --shell /bin/bash quetzal \
+ && dpkg-query -W -f='${Package}\t${Version}\n' > /etc/quetzalcoatl-packages.tsv \
+ && apt-get clean \
+ && rm -rf /var/lib/apt/lists/* /var/log/apt /var/log/dpkg.log /var/lib/systemd/random-seed \
+ && truncate -s 0 /etc/machine-id \
+ && ln -sfn /etc/machine-id /var/lib/dbus/machine-id
