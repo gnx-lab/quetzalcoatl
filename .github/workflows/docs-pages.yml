@@ -40,7 +40,7 @@ jobs:
           git fetch --no-tags --depth=1 origin "refs/heads/$PREVIEW_REF"
           dest="$RUNNER_TEMP/quetzalcoatl-pages/beta"
           mkdir "$dest"
-          git archive FETCH_HEAD docs/local/{index,capacidades,arquitectura,validacion}.html \
+          git archive FETCH_HEAD docs/local/{index,capacidades,arquitectura,validacion,implementacion}.html \
             docs/local/{brand.css,site.js,logo.webp,evidencia-desktop.webp,evidencia-mobile.webp} \
             | tar -xf - -C "$dest" --strip-components=2
           echo "Beta preview: $PREVIEW_REF @ $(git rev-parse FETCH_HEAD)"
