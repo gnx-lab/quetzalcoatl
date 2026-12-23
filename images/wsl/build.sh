@@ -14,13 +14,13 @@ fi
 work=$(mktemp -d -- "$(dirname -- "$output")/.rootfs-build.XXXXXXXX")
 container=''
 cleanup() {
-    if [[ -n "$container" ]]; then docker rm "$container" >/dev/null; fi
+    if [[ -n "$container" ]]; then podman rm "$container" >/dev/null; fi
     rm -rf -- "$work"
 }
 trap cleanup EXIT
-docker build --platform linux/amd64 --iidfile "$work/image.id" -f "$recipe/Containerfile" "$recipe"
-container=$(docker create "$(<"$work/image.id")" /bin/true)
-docker export "$container" | gzip -n > "$work/rootfs.tar.gz"
+podman build --platform linux/amd64 --iidfile "$work/image.id" -f "$recipe/Containerfile" "$recipe"
+container=$(podman create "$(<"$work/image.id")" /bin/true)
+podman export "$container" | gzip -n > "$work/rootfs.tar.gz"
 # Both paths are on the output filesystem; never replace a prior artifact.
 ln -- "$work/rootfs.tar.gz" "$output"
 sha256sum -- "$output"
