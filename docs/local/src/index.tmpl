@@ -1,0 +1,39 @@
+<section class="hero" aria-labelledby="titulo">
+  <div>
+    <p class="eyebrow">01 / VISIÓN GENERAL</p>
+    <h1 id="titulo">Tu infraestructura.<br><em>Tu operación.</em></h1>
+    <p class="lead">Prepara un nodo privado desde Windows para operar Quetzal. Un recorrido de extremo a extremo: instalación offline, identidad dedicada, acceso HTTPS y estado recuperable.</p>
+    <div class="actions"><a class="primary" href="validacion.html#primeros-pasos">Primeros pasos →</a><a class="secondary" href="capacidades.html">Explorar capacidades</a></div>
+    <p class="micro">Windows 11 x64 · Debian 13 Trixie · Instalador beta en preparación</p>
+  </div>
+  <figure class="signal">
+    <figcaption><span>NODO / 01</span><span>TOPOLOGÍA OBJETIVO</span></figcaption>
+    <img class="hero-art" src="logo.webp" alt="Símbolo de Quetzalcóatl: dragón circular en azul y cian" width="586" height="586" fetchpriority="high">
+    <ol class="rail">
+      <li><span>01</span><div><strong>Windows</strong><small>Instalador y control administrativo</small></div></li>
+      <li><span>02</span><div><strong>WSL2 Debian 13</strong><small>Caddy, certificados y Quadlets</small></div></li>
+      <li><span>03</span><div><strong>Proxmox → LXC</strong><small>Imagen propia y guest no privilegiado</small></div></li>
+      <li><span>04</span><div><strong>Quetzal</strong><small>KVM · Runtime · Access</small></div></li>
+    </ol>
+    <p class="signal-foot"><span>ARQUITECTURA PROPUESTA</span><a href="arquitectura.html#capas">Ver capas →</a></p>
+  </figure>
+</section>
+<section class="chapter" aria-labelledby="valor">
+  <p class="eyebrow">02 / QUÉ QUEREMOS CONSERVAR</p>
+  <h2 id="valor">El valor está en las fronteras.</h2>
+  <div class="tiles">
+    <article><span class="eyebrow">OPERAR</span><h3>Una identidad dedicada</h3><p>Windows controla el nodo por un canal privilegiado; el navegador no administra la WSL ni el host.</p></article>
+    <article><span class="eyebrow">ENTREGAR</span><h3>Artefactos sin dependencias ocultas</h3><p>Preparar, verificar y cargar el paquete, las raíces y las imágenes antes de arrancar, sin tirar de registros.</p></article>
+    <article><span class="eyebrow">CONSERVAR</span><h3>Estado con propietario</h3><p>Una actualización no es una recreación. Identidad, CA, VMID y sesiones tienen su ciclo de vida.</p></article>
+  </div>
+</section>
+<section class="chapter" aria-labelledby="recorridos">
+  <p class="eyebrow">03 / ELIGE UN RECORRIDO</p>
+  <h2 id="recorridos">Del propósito a la prueba.</h2>
+  <div class="tiles">
+    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a></article>
+    <article><span class="eyebrow">INTEGRADOR</span><h3>Entender cada capa</h3><p>Qué datos cruzan la frontera, quién hace cada operación y qué se debe rechazar.</p><a href="arquitectura.html#capas">Recorrer la arquitectura →</a></article>
+    <article><span class="eyebrow">REVISOR</span><h3>Reducir sin perder capacidades</h3><p>Inventario del corte 0.0.43, dependencias de Quetzal y estado de cada decisión.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
+  </div>
+</section>
+<aside class="callout checkpoint"><p class="eyebrow">PRUEBA DECISIVA</p><h2>Dos escritorios desde el LXC real.</h2><p>La aceptación de beta.1 comprueba KVM, red y disco desde ese guest, y abre dos escritorios independientes por el panel.</p><a href="validacion.html#b0">Ver el recorrido de aceptación →</a></aside>

@@ -1,6 +1,6 @@
 # Contribuir a Quetzalcóatl
 
-[Índice](README.md) · [Plan](plan.md)
+[Primeros pasos](../README.md) · [MVP](MVP.md) · [Registro](CAPACIDADES.md)
 
 ## Ramas y PR
 
@@ -12,9 +12,11 @@ Adoptamos el [flujo de Quetzal](https://github.com/mayas-alas/quetzal/blob/caa04
 | `feat/`, `fix/` | Capacidad aprobada o corrección; no habilitan runtime en el corte documental. |
 | `refactor/`, `perf/`, `test/` | Reorganización, rendimiento o evidencia automatizada, respectivamente. |
 | `ci/`, `chore/` | Automatización o mantenimiento aprobado. |
-| `release/` | Preparación temporal de una entrega aprobada, con versión completa sin `v`. No aplica todavía. |
+| `release/` | Preparación temporal del candidato, con versión completa sin `v`. `release/0.2.0-beta.1` es la primera rama de construcción. |
 
-Nombres cortos con minúsculas, números y guiones. Abrir una rama desde `origin/main` actualizado; un objetivo por PR. Indicar qué se conserva, qué cambia y cómo se comprobó. Usar squash; retirar ramas integradas y podar referencias después. No forzar `main` ni `legacy`. No borrar ramas con PR o trabajo local sin respaldo y decisión explícita. Estos son controles del flujo; la comprobación de nombres y de release del repo Quetzal no se copia como CI a este `main`.
+Nombres cortos con minúsculas, números y guiones. Abrir cambios nuevos desde `origin/main` o desde la rama de release para un corte de esa beta. Un objetivo por PR: indicar qué se conserva, qué cambia y cómo se comprobó. Usar squash; retirar ramas integradas y podar referencias después. Mantener la rama de release mientras se construye y se acepta el candidato. No forzar `main`, la rama de release ni `legacy`. No borrar ramas con PR o trabajo local sin respaldo y decisión explícita.
+
+Configurar `Hector <hector@email.gnx>` en este repositorio para los commits de mantenimiento de Hector. La identidad de autor no cuenta como firma criptográfica ni da por firmados los instaladores.
 
 ```sh
 git fetch --prune origin
@@ -23,17 +25,24 @@ git switch --no-track -c docs/criterios-lxc origin/main
 
 ## Contrato de documentación
 
-- Fuera de `docs/local/`, mantener los documentos en Markdown. `docs/README.md` es el índice de GitHub y `docs/CAPACIDADES.md` es la fuente del catálogo. Los HTML, CSS, JS progresivo y el exportador Python son estáticos y viven en `docs/local/`.
+- `README.md` es la entrada para usuarios; `MVP.md` contiene arquitectura, alcance y aceptación; `CAPACIDADES.md` es la fuente del catálogo; `CONSTRUCCION.md` pertenece a la rama beta y guía la ejecución. Mantener la auditoría como registro histórico. Los HTML y recursos del sitio viven en `docs/local/`.
 - Pages describe el proyecto sin depender de referencias externas ni del runtime. Su catálogo se genera del Markdown; no mantener un segundo inventario. El HTML exportado se puede leer sin JavaScript.
-- `python docs/local/build.py --export RUTA_NUEVA` valida las tablas, IDs y enlaces y exporta solo las páginas y recursos públicos. Abrir el resultado en escritorio y móvil. GitHub Actions valida el PR y despliega desde `main`.
+- Editar las plantillas `docs/local/src/*.tmpl` y regenerar los HTML con `python docs/local/build.py`; no editar las páginas generadas a mano. `--check --export RUTA_NUEVA` valida el catálogo y los enlaces, comprueba que los HTML están al día y exporta solo páginas y recursos públicos. Abrir `docs/local/index.html` en escritorio y móvil. GitHub Actions valida el PR y despliega desde `main`.
 - No añadir runtime, binarios ni workflows de instalación en un PR documental. No publicar credenciales, información de instancias reales ni evidencias con datos privados.
+
+## Marco de congruencia antes de implementar
+
+1. **Identidad:** nombrar el servicio, recurso y dueño efectivos; una demo o un VMID específico no se convierte en producto.
+2. **Frontera:** seguir origen, autenticación, operación, estado y fallo. Si el paso exige cambiar el aislamiento del diseño, detener y decidir antes de programar.
+3. **Recorrido:** comprobar que README, MVP, ficha y UI describen el mismo paso y versión. Usar un responsable documental por afirmación y enlaces entre capas.
+4. **Evidencia:** registrar revisión, artefacto y entorno observado. Verde solo para una prueba concreta; fuente histórica, maqueta y documentación verificada no equivalen a instalador probado.
+5. **Entrega:** revisar HTML local y Pages en desktop/móvil; adjuntar capturas sintéticas. La captura prueba presentación, no KVM ni disponibilidad de un servicio.
 
 ## Archivo y recuperación del código
 
 `legacy` conserva el árbol de [0.0.43](https://github.com/mayas-alas/quetzalcoatl/tree/e4af9d76743e99d8588349f98803a14b89d3fa63). Los tags `archive/pre-docs/<rama-anterior>` conservan las puntas exactas de las siete ramas auxiliares, incluso si no eran ancestros de `main`. Los tags de archivo no son releases. No se reescribió la historia: mantener `legacy` y tags preserva también acceso al código y binarios históricos.
 
 ```sh
-git fetch origin legacy --tags
-git show origin/legacy:architecture.md
-git show archive/pre-docs/feat/kluster-service:stacks/kluster/README.md
+git fetch https://github.com/mayas-alas/quetzalcoatl.git refs/heads/legacy
+git show FETCH_HEAD:architecture.md
 ```

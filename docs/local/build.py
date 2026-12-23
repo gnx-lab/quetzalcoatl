@@ -10,6 +10,7 @@ from string import Template
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "src"
 PAGES = {
     "index.html": ("Visión general", "Qué hace Quetzalcóatl y cuál es el alcance del nodo privado."),
     "capacidades.html": ("Capacidades", "Inventario de capacidades, su estado y sus límites."),
@@ -19,13 +20,17 @@ PAGES = {
 PREVIOUS = "lean-01.html"
 BETA_PREVIEW = "https://gnx-lab.github.io/quetzalcoatl/beta/"
 EDITIONS = {"index.html": "MVP lean · main", BETA_PREVIEW: "0.2.0-beta.1 · borrador"}
-ASSETS = ("brand.css", "site.js")
-STATES = ("Base propuesta", "Bloqueante", "Histórico", "Exploración")
-HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Límite |"
+ASSETS = ("brand.css", "site.js", "logo.webp", "evidencia-desktop.webp", "evidencia-mobile.webp")
+STATES = ("Base propuesta", "Prueba decisiva", "Histórico", "Exploración", "Verificado")
+HEADER = "| ID | Área | Estado | Capacidad | Comportamiento | Contexto de uso |"
 
 
 def read(name):
     return (ROOT / name).read_text(encoding="utf-8")
+
+
+def template(name):
+    return (SOURCE / f"{Path(name).stem}.tmpl").read_text(encoding="utf-8")
 
 
 def catalog():
@@ -38,12 +43,12 @@ def catalog():
         fields = row.split("|")
         if len(fields) != 8 or fields[-1]:
             raise ValueError(f"Fila del registro inválida: {row}")
-        key, area, state, name, text, limit = (field.strip() for field in fields[1:-1])
+        key, area, state, name, text, context = (field.strip() for field in fields[1:-1])
         if (not re.fullmatch(r"[A-Z]+-\d{2}", key) or key in seen or state not in STATES
-                or not all((area, name, text, limit))):
+                or not all((area, name, text, context))):
             raise ValueError(f"Capacidad inválida o duplicada: {row}")
         seen.add(key)
-        groups[area].append((key, state, name, text, limit))
+        groups[area].append((key, state, name, text, context))
     return groups, len(seen)
 
 
@@ -62,23 +67,25 @@ def catalog_html():
     sections = []
     for number, (area, features) in enumerate(groups.items(), 1):
         cards = []
-        for key, state, name, text, limit in features:
+        for key, state, name, text, context in features:
+            evidence = '<a href="validacion.html#evidencia">Ver captura y prueba →</a>' if key == "REL-03" else ""
             cards.append(
                 f'<article class="feature" id="{key.lower()}" data-state="{escape(state)}">'
-                f'<p class="eyebrow">{key} · {escape(state)}</p><h4>{escape(name)}</h4>'
-                f'<p>{escape(text)}</p><p class="limit"><strong>Límite:</strong> {escape(limit)}</p></article>'
+                f'<p class="eyebrow"><span class="feature-id">{key}</span>'
+                f'<span class="state">{escape(state)}</span></p><h4>{escape(name)}</h4>'
+                f'<p>{escape(text)}</p><p class="context">{escape(context)}</p>{evidence}</article>'
             )
         sections.append(
             f'<section class="group" data-area="{escape(area)}" aria-labelledby="area-{number}">'
             f'<h3 id="area-{number}">{escape(area)}</h3><div class="tiles">{"".join(cards)}</div></section>'
         )
     filters = selector("Área", "area", groups) + selector("Estado", "state", STATES)
-    return Template(read("capacidades.html")).substitute(count=count, groups="\n".join(sections), filters=filters)
+    return Template(template("capacidades.html")).substitute(count=count, groups="\n".join(sections), filters=filters)
 
 
 def render():
-    layout = Template(read("layout.html"))
-    files = {name: read(name) for name in ASSETS}
+    layout = Template(template("layout.html"))
+    files = {name: (ROOT / name).read_bytes() for name in ASSETS}
     previous = ("Corte inicial", "Primera edición del rediseño documental lean.")
     for name, (title, description) in {**PAGES, PREVIOUS: previous}.items():
         chapters = {PREVIOUS: previous} if name == PREVIOUS else PAGES
@@ -91,7 +98,7 @@ def render():
         for href, label in EDITIONS.items():
             current = ' aria-current="true"' if href == edition else ""
             editions.append(f'<a href="{href}"{current}>{label}</a>')
-        content = catalog_html() if name == "capacidades.html" else read(name)
+        content = catalog_html() if name == "capacidades.html" else template(name)
         label = "Corte inicial · archivo" if name == PREVIOUS else EDITIONS[edition]
         files[name] = layout.substitute(title=title, description=description, edition=label,
                                         editions="\n".join(editions), navigation="\n".join(navigation),
@@ -136,15 +143,23 @@ def check(files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="verificar que los HTML locales están actualizados")
     parser.add_argument("--export", type=Path, help="directorio nuevo para los archivos públicos")
     args = parser.parse_args()
     try:
         files = render()
         links = check(files)
+        for name in (*PAGES, PREVIOUS):
+            path = ROOT / name
+            if args.check:
+                if not path.is_file() or read(name) != files[name]:
+                    raise ValueError(f"{name} está desactualizado; ejecuta python docs/local/build.py")
+            elif not args.export:
+                path.write_text(files[name], encoding="utf-8", newline="\n")
         if args.export:
             args.export.mkdir(parents=True, exist_ok=False)
             for name, text in files.items():
-                (args.export / name).write_text(text, encoding="utf-8", newline="\n")
+                (args.export / name).write_bytes(text.encode("utf-8") if isinstance(text, str) else text)
     except (ValueError, OSError) as error:
         parser.error(str(error))
     print(f"{len(PAGES) + 1} páginas, {len(ASSETS)} recursos y {links} enlaces locales verificados")
