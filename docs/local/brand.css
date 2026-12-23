@@ -104,6 +104,8 @@ button[aria-pressed="true"] { border-color: var(--accent); }
 .tiles article, .layers details, .filters fieldset { background: var(--paper); border: 1px solid var(--line); border-radius: .65rem; padding: 1.05rem; }
 .tiles article p:not(.eyebrow), .gates p, dd { color: var(--muted); }
 .tiles article a { display: inline-block; margin-top: .3rem; }
+.chapter pre { overflow-x: auto; }
+.chapter :not(pre) > code { overflow-wrap: anywhere; }
 .callout { border-left: .25rem solid var(--accent); background: var(--soft); padding: 1.15rem 1.3rem; margin-bottom: 2rem; border-radius: 0 .55rem .55rem 0; }
 .checkpoint { border-color: var(--gate); background: var(--gate-bg); }
 .callout h2 { margin-bottom: .55rem; }

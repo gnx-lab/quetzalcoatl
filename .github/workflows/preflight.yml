@@ -1,6 +1,9 @@
 name: Windows preflight
 
 on:
+  push:
+    branches: ['release/0.2.0-beta.1']
+    paths: ['apps/preflight/**', '.github/workflows/preflight.yml']
   pull_request:
     paths: ['apps/preflight/**', '.github/workflows/preflight.yml']
   workflow_dispatch:
@@ -12,7 +15,7 @@ jobs:
   preflight:
     runs-on: windows-latest
     env:
-      CARGO_TARGET_DIR: ${{ runner.temp }}/preflight
+      CARGO_TARGET_DIR: target/preflight
     steps:
       - uses: actions/checkout@v6
         with:
