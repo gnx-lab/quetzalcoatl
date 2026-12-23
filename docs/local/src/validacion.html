@@ -72,7 +72,8 @@
     <article><h3>Visor B: intacto</h3><p>Su WebSocket existente y uno nuevo respondieron. Caddy no se reinició y las dos microVM conservaron sus PID.</p></article>
   </div>
   <p><strong>Integración local comprobada:</strong> <code>images/wsl/revoke-viewer.sh</code> recibe el perfil local de publicación y el ID inmutable del recibo. Detiene el par systemd y retira el servicio mediante el daemon local de Fungi, sin conceder confianza. En el mismo recorrido A quedó <code>stopped</code>, su conexión se cerró y tres reconexiones fallaron; B siguió <code>running</code> y contestó en su WebSocket existente y en uno nuevo. Los visores de esta prueba entraron por HTTPS local, no por un cliente Access remoto.</p>
-  <p>También se comprobó que un ID ajeno al espacio de nombres se rechaza, y que si no existen las unidades de una publicación, igual se retira de Fungi pero el comando no confirma el cierre. Un cliente Access sin confianza fue rechazado. <a href="https://github.com/mayas-alas/quetzal/issues/17">Quetzal #17: autorización por visor y cierre de streams activos</a>.</p>
+  <p>También se comprobó que un ID ajeno al espacio de nombres se rechaza, y que si no existen las unidades de una publicación, igual se retira de Fungi pero el comando no confirma el cierre. Un cliente Access sin confianza fue rechazado.</p>
+  <p><strong>Seguimiento:</strong> GNX Lab mantiene la decisión de producto y la aceptación de B3 remoto. Este HTML conserva la evidencia del laboratorio. <a href="https://github.com/mayas-alas/quetzal/issues/17">Quetzal #17</a> conserva el defecto upstream y sus pruebas de regresión; no decide la aceptación de GNX Lab.</p>
   <details class="callout">
     <summary>Qué falta para convertir la prueba en una función del producto</summary>
     <ol>
@@ -80,7 +81,8 @@
       <li>Invoca el comando local solo para una publicación propia registrada. Informa «revocado» si se completan tanto el corte como la retirada; si falla una operación, informa «cierre no confirmado». El comando no reemplaza la comprobación de propiedad del plano de control ni se expone al cliente remoto.</li>
       <li>Una publicación nueva recibe un permiso nuevo, breve y limitado al visor, sin token administrativo en el cliente. No reabre un punto de entrada revocado con la autorización anterior. La prueba no implementó ni verificó esa invalidación en el Runtime.</li>
     </ol>
-    <p><strong>Condición de entrega:</strong> un operador remoto debe poder abrir solo el visor autorizado, sin consultar rutas del host, gestionar servicios Fungi ni llamar al plano de control. Repetir con Access/Caddy en la topología del candidato: A activo se corta, A no reconecta y B sigue activo. Hasta entonces, acceso local; no incorporar operadores remotos con <code>device trust</code> amplio.</p>
+    <p><strong>Permiso remoto:</strong> el transporte debe vincular el par autenticado a una publicación, su generación, la entrada <code>viewer</code> y un vencimiento. Debe comprobarlo al descubrir y al abrir el túnel, no incorporar al invitado a <code>trusted_devices</code>. Caddy conserva la segunda barrera HTTP; no limita los otros protocolos del transporte.</p>
+    <p><strong>Condición de entrega:</strong> el invitado abre A, pero no descubre ni abre B aunque conozca su nombre; tampoco accede a archivos ni gestiona servicios. Si el mismo par tiene permisos independientes para A y B, revocar A corta su WebSocket y su reconexión —incluso si abrir y revocar coinciden— sin afectar B. Hasta probarlo en el candidato, el aviso de B3 sigue abierto y se conserva el acceso local.</p>
   </details>
   <p><a href="implementacion.html#control-del-visor">Qué verá y podrá hacer el operador →</a></p>
 </section>
