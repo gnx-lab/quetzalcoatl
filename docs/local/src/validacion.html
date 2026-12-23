@@ -26,7 +26,7 @@
   <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
   <li id="b1"><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
   <li id="b2"><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><p>En laboratorio se comprobaron dos registros WSL distintos por perfil aunque compartan nombre. En un perfil host limpio, la distro del nodo no debe aparecer en <code>wsl --list --verbose</code>; sí debe aparecer bajo la cuenta técnica. Falta comprobar el selector de sesión visualmente y repetir el recorrido con el candidato exacto.</p><a href="implementacion.html#registro-wsl">Distinguir el registro técnico de las copias de laboratorio →</a></div></li>
-  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>La revocación local ya combina el corte del visor con la retirada en Access/Fungi. B3 sigue abierto: el cliente remoto aún requiere confianza más amplia que un permiso de visor.</p><a href="#b3-revocacion">Ver la prueba y el bloqueo →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Windows abrió y revocó el visor remoto en el laboratorio sin confianza administrativa. La aceptación del producto sigue abierta: falta integrar la entrega de permisos y fijar los artefactos del candidato.</p><a href="#b3-windows">Ver qué se probó con Windows →</a></div></li>
   <li id="b4"><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
   <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
 </ol></section>
@@ -61,7 +61,7 @@
     <li><strong>Límite de <code>fungi service stop</code>:</strong> denegó un nuevo TLS en la publicación retirada, pero el WebSocket existente siguió respondiendo <code>pong</code>. El otro visor también siguió respondiendo. El <a href="#b3-revocacion">corte selectivo posterior</a> se probó sobre Caddy sin usar Fungi.</li>
     <li><strong>Bloqueante de permisos:</strong> <code>device trust</code> de Fungi 0.8.1 concede gestión de servicios y acceso a rutas permitidas, según su confirmación. Dos puertos y una lista HTTP no reducen esa autoridad del par. No aceptar ese perfil como «solo visor» sin un mecanismo con permisos acotados comprobados.</li>
   </ul>
-  <p><strong>Falta además:</strong> el flujo real para entregar al operador el permiso de visor sin exponer el token del Runtime, la aceptación cliente Windows → Quadlets WSL → Runtime y observar la expiración de 300 s en una petición nueva. La prueba usó una emisión local de permisos; no dio al cliente el token administrativo.</p>
+  <p><strong>Alcance de esta prueba:</strong> se usaron pares del mismo LXC y una emisión local. El <a href="#b3-windows">piloto remoto posterior</a> valida Windows, no el despliegue empaquetado de los Quadlets ni la entrega de invitaciones del producto.</p>
 </section>
 <section id="b3-revocacion" class="chapter" aria-labelledby="b3-revocacion-titulo">
   <p class="eyebrow">EVIDENCIA / B3 · CORTE SELECTIVO</p>
@@ -81,10 +81,22 @@
       <li>Invoca el comando local solo para una publicación propia registrada. Informa «revocado» si se completan tanto el corte como la retirada; si falla una operación, informa «cierre no confirmado». El comando no reemplaza la comprobación de propiedad del plano de control ni se expone al cliente remoto.</li>
       <li>Una publicación nueva recibe un permiso nuevo, breve y limitado al visor, sin token administrativo en el cliente. No reabre un punto de entrada revocado con la autorización anterior. La prueba no implementó ni verificó esa invalidación en el Runtime.</li>
     </ol>
-    <p><strong>Permiso remoto:</strong> el transporte debe vincular el par autenticado a una publicación, su generación, la entrada <code>viewer</code> y un vencimiento. Debe comprobarlo al descubrir y al abrir el túnel, no incorporar al invitado a <code>trusted_devices</code>. Caddy conserva la segunda barrera HTTP; no limita los otros protocolos del transporte.</p>
-    <p><strong>Condición de entrega:</strong> el invitado abre A, pero no descubre ni abre B aunque conozca su nombre; tampoco accede a archivos ni gestiona servicios. Si el mismo par tiene permisos independientes para A y B, revocar A corta su WebSocket y su reconexión —incluso si abrir y revocar coinciden— sin afectar B. Hasta probarlo en el candidato, el aviso de B3 sigue abierto y se conserva el acceso local.</p>
+    <p><strong>Condición de entrega:</strong> llevar el permiso probado al candidato empaquetado, preservar la denegación de gestión y repetir el corte con el flujo real de invitación, sin entregar credenciales del Runtime al invitado.</p>
   </details>
   <p><a href="implementacion.html#control-del-visor">Qué verá y podrá hacer el operador →</a></p>
+</section>
+<section id="b3-windows" class="chapter" aria-labelledby="b3-windows-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · PILOTO REMOTO VERIFICADO</p>
+  <h2 id="b3-windows-titulo">Windows: el permiso habilita un visor, no la gestión del nodo</h2>
+  <p>Access de Quetzal <code>0.1.0-beta.7</code> ejecutado en Windows con un daemon Fungi <code>0.8.1</code> modificado; Fungi del lado servidor en el LXC, Caddy <code>2.10.2</code> y dos microVM Firecracker reales. El puente del laboratorio solo transportó la conexión; la autorización la hizo Fungi. El invitado nunca se añadió a <code>trusted_devices</code>.</p>
+  <ul>
+    <li>Sin concesión, Access rechazó abrir el visor. Con A, solo listó y abrió A; rechazó B incluso por nombre conocido y también la consulta remota de logs. Caddy no expuso API, MCP, CDP ni la ruta de emisión; Runtime rechazó una cookie de otra sesión y un origen WebSocket ajeno.</li>
+    <li>Con dos permisos del mismo par, retirar A cortó su WebSocket y rechazó una apertura concurrente y nuevas conexiones. B respondió en el WebSocket existente y en uno nuevo. Los PID de ambas microVM se conservaron.</li>
+    <li>El vencimiento de la concesión de transporte cerró el flujo de B y negó su reconexión. Una publicación de nueva generación volvió a abrir el escritorio de A sin reactivar la anterior.</li>
+    <li>En una comprobación separada contra Runtime, la cookie HTTP del visor funcionó al emitirse (<code>200</code>) y se rechazó al reenviarla 301 s después (<code>401</code>). Esto no mide la política de salida de la microVM.</li>
+  </ul>
+  <p><strong>Pendiente para el producto:</strong> integrar la emisión y revocación en el plano local, fijar Fungi en los artefactos Windows/Linux y repetir con los Quadlets del candidato. El permiso se cargó en un archivo local de administración y la cookie se emitió localmente, sin entregar el bearer a Access. La política de salida de 300 s es otra prueba: no se deduce del vencimiento de los permisos de visor.</p>
+  <p><a href="https://github.com/gnx-lab/quetzal/issues/2">GNX Lab: empaquetado y entrega del permiso →</a></p>
 </section>
 <section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
   <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
