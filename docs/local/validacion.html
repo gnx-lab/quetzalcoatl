@@ -66,7 +66,7 @@
   <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
   <li id="b1"><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
   <li id="b2"><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><p>En laboratorio se comprobaron dos registros WSL distintos por perfil aunque compartan nombre. En un perfil host limpio, la distro del nodo no debe aparecer en <code>wsl --list --verbose</code>; sí debe aparecer bajo la cuenta técnica. Falta comprobar el selector de sesión visualmente y repetir el recorrido con el candidato exacto.</p><a href="implementacion.html#registro-wsl">Distinguir el registro técnico de las copias de laboratorio →</a></div></li>
-  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Dos escritorios, restauración desde respaldo y visor por Access/Caddy verificados en el laboratorio. El WebSocket existente sobrevive al detener su publicación; B3 sigue abierto.</p><a href="#b3-access-caddy">Ver prueba de ingreso y bloqueantes →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Ingreso y corte selectivo verificados en pruebas separadas de laboratorio. B3 sigue abierto hasta integrar la revocación con un permiso que solo habilite el visor.</p><a href="#b3-revocacion">Ver qué cierra la conexión y qué falta →</a></div></li>
   <li id="b4"><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
   <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
 </ol></section>
@@ -98,10 +98,29 @@
   <ul>
     <li><strong>Ingreso verificado:</strong> el cliente rechazó la apertura antes de confiar en el par. Con confianza, el túnel entregó TLS: se rechazó la CA desconocida y funcionó con la CA de laboratorio. Caddy encaminó solo el visor de su sesión y el recurso noVNC; bloqueó el panel administrativo, la API, MCP, CDP, la emisión del permiso y el otro visor. Con un permiso emitido por el plano local, ambos WebSockets devolvieron <code>101</code> y el saludo RFB de sus sesiones.</li>
     <li><strong>Orden de Caddy:</strong> un <code>respond 404</code> sin aislar se ejecutó antes que <code>reverse_proxy</code>, incluso para el visor autorizado. Dos bloques <code>handle</code> mutuamente excluyentes separaron la lista permitida del rechazo por defecto.</li>
-    <li><strong>Bloqueante de revocación:</strong> <code>fungi service stop</code> denegó un nuevo TLS en la publicación retirada, pero el WebSocket existente siguió respondiendo <code>pong</code>. El otro visor también siguió respondiendo. El cierre exige terminar las conexiones ya admitidas de esa publicación, sin cerrar la otra ni parar su escritorio.</li>
+    <li><strong>Límite de <code>fungi service stop</code>:</strong> denegó un nuevo TLS en la publicación retirada, pero el WebSocket existente siguió respondiendo <code>pong</code>. El otro visor también siguió respondiendo. El <a href="#b3-revocacion">corte selectivo posterior</a> se probó sobre Caddy sin usar Fungi.</li>
     <li><strong>Bloqueante de permisos:</strong> <code>device trust</code> de Fungi 0.8.1 concede gestión de servicios y acceso a rutas permitidas, según su confirmación. Dos puertos y una lista HTTP no reducen esa autoridad del par. No aceptar ese perfil como «solo visor» sin un mecanismo con permisos acotados comprobados.</li>
   </ul>
   <p><strong>Falta además:</strong> el flujo real para entregar al operador el permiso de visor sin exponer el token del Runtime, la aceptación cliente Windows → Quadlets WSL → Runtime y observar la expiración de 300 s en una petición nueva. La prueba usó una emisión local de permisos; no dio al cliente el token administrativo.</p>
+</section>
+<section id="b3-revocacion" class="chapter" aria-labelledby="b3-revocacion-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · CORTE SELECTIVO</p>
+  <h2 id="b3-revocacion-titulo">Revocar un visor no apaga un escritorio</h2>
+  <p>Con un solo Caddy en el LXC se abrió cada visor por un punto de entrada independiente en loopback. Cada publicación tenía su par de unidades systemd: <code>.socket</code> para la escucha y <code>.service</code> con <code>systemd-socket-proxyd</code> para las conexiones, como usuario sin privilegios y sin credenciales del Runtime. No se concedió confianza Fungi en esta prueba.</p>
+  <div class="tiles">
+    <article><h3>Visor A: desconectado</h3><p>Al detener juntos su socket y su worker, el WebSocket abierto se cerró y tres reconexiones fueron rechazadas. Detener solo el socket no bastó: el worker conservaba el descriptor de escucha.</p></article>
+    <article><h3>Visor B: intacto</h3><p>Su WebSocket existente y uno nuevo respondieron. Caddy no se reinició y las dos microVM conservaron sus PID.</p></article>
+  </div>
+  <details class="callout">
+    <summary>Qué falta para convertir la prueba en una función del producto</summary>
+    <ol>
+      <li>El plano de control autorizado marca como revocada la publicación concreta y deja de emitir permisos para ella. Conserva el dueño, sesión e identificador de la publicación en el recibo; no autoriza por puerto o nombre de sesión.</li>
+      <li>Detiene solo el socket y el worker de esa publicación. Informa «revocado» cuando el corte esté confirmado; si falla, informa «cierre no confirmado». No usa reinicio de Caddy, parada de la microVM ni caducidad de la cookie como sustituto.</li>
+      <li>Una publicación nueva recibe un permiso nuevo, breve y limitado al visor, sin token administrativo en el cliente. No reabre un punto de entrada revocado con la autorización anterior. La prueba no implementó ni verificó esa invalidación en el Runtime.</li>
+    </ol>
+    <p><strong>Condición de entrega:</strong> un operador remoto debe poder abrir solo el visor autorizado, sin consultar rutas del host, gestionar servicios Fungi ni llamar al plano de control. Repetir con Access/Caddy en la topología del candidato: A activo se corta, A no reconecta y B sigue activo. Hasta entonces, acceso local; no incorporar operadores remotos con <code>device trust</code> amplio.</p>
+  </details>
+  <p><a href="implementacion.html#control-del-visor">Qué verá y podrá hacer el operador →</a></p>
 </section>
 <section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
   <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>

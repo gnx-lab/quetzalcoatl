@@ -78,6 +78,17 @@ docs/local/        Especificación HTML y exportador</code></pre>
   </ul>
   <p>El Runtime que arranca Firecracker vive en su LXC, no en el Quadlet de acceso. El SDK de Quetzal se integra con la API HTTP autorizada del Runtime; no autentica pares ni sustituye al transporte. Publicar un visor no abre la API, MCP ni CDP. Los stacks y perfiles de aplicaciones del fork anterior quedan fuera de la entrega.</p>
 </section>
+<section class="chapter" id="control-del-visor" aria-labelledby="control-visor-titulo">
+  <p class="eyebrow">GUÍA DEL OPERADOR / COMPORTAMIENTO PROPUESTO</p>
+  <h2 id="control-visor-titulo">¿Quieres salir, quitar acceso o detener el escritorio?</h2>
+  <div class="tiles">
+    <article><h3>Cerrar mi visor</h3><p>Cierras tu pestaña. El escritorio sigue trabajando y tu permiso puede seguir siendo válido para reconectar.</p></article>
+    <article><h3>Revocar un acceso</h3><p>Desconectas el visor de esa publicación y bloqueas su reapertura. El escritorio y sus datos siguen intactos; otras publicaciones siguen activas.</p></article>
+    <article><h3>Detener el escritorio</h3><p>Paras la microVM y cortas todos sus visores. No borras su disco, pero puedes perder el trabajo que no guardaste.</p></article>
+  </div>
+  <aside class="callout"><h3>Qué mostrar al revocar</h3><p>En la confirmación: qué persona y qué escritorio se verán afectados. Tras comprobar el corte: <strong>«Acceso retirado. El escritorio sigue encendido.»</strong> Si no se pudo comprobar: <strong>«No pudimos confirmar el cierre.»</strong> No usar «sin conexión» para una revocación confirmada: la respuesta correcta es pedir un permiso nuevo, no reintentar la misma invitación.</p></aside>
+  <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. La prueba de <a href="validacion.html#b3-revocacion">corte selectivo</a> acredita el cierre local de la conexión, no la entrega remota de esta experiencia.</p>
+</section>
 <section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Ciclo e identidad del nodo</h2>
 <p>SCM instala y gobierna el servicio. Este verifica el bundle antes de importar la raíz bajo su cuenta dedicada. Persiste SID, GUID, BasePath y VHD bajo ACL; una instalación parcial propia, un recurso ajeno y un estado desconocido tienen resultados distintos. El MSI directo aplica los mismos controles que su lanzador, sin scripts Linux elevados dentro de la transacción.</p>
 <p><code>gnx status</code> no arranca ni repara. <code>gnx start</code> y <code>gnx stop</code> respetan la versión aplicada, la identidad y la intención persistida. Activar un perfil reserva identidad y recibo antes de crear un guest y no duplica en un reintento reconocido. La retirada quita solo lo propio y conserva la distro, CA y datos; la restauración comprueba esos recursos a partir de un respaldo externo al VHD.</p></section>
