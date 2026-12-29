@@ -18,8 +18,7 @@ PAGES = {
     "contribuir.html": ("Contribuir", "Flujo de cambios y contrato documental."),
 }
 PREVIOUS = "lean-01.html"
-MVP_SITE = "https://gnx-lab.github.io/quetzalcoatl/"
-EDITIONS = {MVP_SITE: "MVP lean · main", "index.html": "0.2.0-beta.1 · borrador"}
+EDITIONS = {PREVIOUS: "Corte inicial · archivo", "index.html": "0.2.0-beta.1 · candidato"}
 ASSETS = ("brand.css",)
 ARCHIVE = "https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/"
 LEGACY = "https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/"
@@ -120,7 +119,7 @@ def render():
             current = ' aria-current="true"' if href == edition else ""
             editions.append(f'<a href="{href}"{current}>{label}</a>')
         content, styles = catalog_html() if name == "capacidades.html" else (template(name), "")
-        label = "Corte inicial · archivo" if name == PREVIOUS else EDITIONS[edition]
+        label = EDITIONS[edition]
         files[name] = layout.substitute(title=title, description=description, edition=label,
                                         editions="\n".join(editions), navigation="\n".join(navigation),
                                         content=content, styles=styles)
@@ -152,7 +151,7 @@ def check(files):
         pages[filename] = parser
     for filename, parser in pages.items():
         for url in parser.links:
-            if url == MVP_SITE or url in REFERENCES or url.startswith((ARCHIVE, LEGACY)):
+            if url in REFERENCES or url.startswith((ARCHIVE, LEGACY)):
                 continue
             link = urlsplit(url)
             target = link.path or filename

@@ -30,7 +30,12 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python docs/local/build.py --check --export "$RUNNER_TEMP/quetzalcoatl-pages"
+      - name: Export the reviewed site and preserve existing beta URLs
+        shell: bash
+        run: |
+          site="$RUNNER_TEMP/quetzalcoatl-pages"
+          python docs/local/build.py --check --export "$site"
+          python docs/local/build.py --export "$site/beta"
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

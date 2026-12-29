@@ -17,9 +17,9 @@
       <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
-          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · borrador</summary>
-          <nav aria-label="Versiones documentales"><a href="https://gnx-lab.github.io/quetzalcoatl/">MVP lean · main</a>
-<a href="index.html" aria-current="true">0.2.0-beta.1 · borrador</a></nav>
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
         </details>
         <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
@@ -86,7 +86,9 @@ docs/local/        Especificación HTML y exportador</code></pre>
     <li>Dentro del PVE OCI, ejecutar <code>bash provision-runtime.sh prepare VMID PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE IP_PRIVADA_PVE</code> y luego repetir con <code>install</code> en lugar de <code>prepare</code>. La primera fase crea el LXC y guarda un recibo; la segunda comprueba los insumos y la configuración antes de instalar. Requiere el clúster local activo, almacenamiento <code>local</code>, KVM y TUN. No adopta ni borra un LXC existente.</li>
   </ol>
   <p>La receta crea <code>vmbrq3</code> para un LXC no privilegiado. La red entre PVE y el LXC no tiene puerta de enlace. La única entrada prevista desde la red privada de Podman reenvía TCP <code>19447</code> al Fungi de ese LXC. La API de Runtime queda en loopback del LXC. Caddy no participa en el transporte del invitado.</p>
-  <p>El Quadlet de Access debe apuntar al endpoint privado del PVE, no publicar a la LAN el proxy ni la API del Runtime. Vincular la dirección privada, las unidades de PVE y el almacenamiento al ciclo de Setup sigue siendo parte de la <a href="validacion.html#b3-main">aceptación instalada</a>; no presentar esta receta como instalador definitivo ni como prueba de la salida temporal de 300 s.</p>
+  <p>Para desplegar el perfil completo en una WSL de prueba dedicada, precarga sin Docker Engine las imágenes por digest declaradas en <code>images/pve/quadlets/</code>. Prepara la plantilla LXC y el paquete Quetzal, ambas sumas confiables y un archivo de propiedad root, modo <code>0600</code>, con solo <code>PASSWORD_HASH=</code> seguido de un hash SHA-512 crypt. Ejecuta como root <code>bash images/pve/quadlets/install.sh VMID PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE COMPUTE_ENV</code>. No se descargan imágenes ni paquetes durante el despliegue.</p>
+  <p><code>coatl-b3.target</code> coordina tres Quadlets: PVE en una red Podman interna sin publicar puertos, Caddy en <code>https://compute.quetzalcoatl.localhost:18446</code> y Access en <code>127.0.0.1:19459</code> con destino Fungi. La unidad del Runtime prepara/reabre solo el LXC de la receta; Caddy toma la CA del PVE y no la reemplaza si cambia. El navegador debe confiar explícitamente en la CA de Caddy para abrir el panel. Para detener el perfil sin borrar discos, usa <code>systemctl stop coatl-b3.target</code>.</p>
+  <p>La receta no instala nada en Windows ni reemplaza la WSL del nodo. Vincular insumos, identidad, rutas y ciclo de mantenimiento a Setup sigue siendo parte de la <a href="validacion.html#b3-main">aceptación instalada</a>; la red interna de laboratorio no acredita la salida temporal de 300 s.</p>
 </section>
 <section class="chapter" id="control-del-visor" aria-labelledby="control-visor-titulo">
   <p class="eyebrow">GUÍA DEL OPERADOR / COMPORTAMIENTO PROPUESTO</p>
