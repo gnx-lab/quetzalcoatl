@@ -120,13 +120,19 @@
   <p>Detener y volver a arrancar el target cerró los dos listeners y recreó el OCI conservando VMID, volumen del LXC, identidad Fungi y CA del PVE. Se reconstruyó el rootfs WSL con las dependencias del perfil; ese tarball de verificación no sustituye el insumo fijado del instalador.</p>
   <p>Esta prueba de ciclo verifica la plataforma y sus endpoints. No repite la revocación de dos visores del <a href="#b3-pve-lxc">piloto de LXC</a> ni ejecuta Setup bajo la identidad técnica.</p>
 </section>
+<section id="b3-setup" class="chapter" aria-labelledby="b3-setup-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · SETUP BAJO CUENTA TÉCNICA</p>
+  <h2 id="b3-setup-titulo">Setup importó WSL y arrancó el perfil empaquetado</h2>
+  <p>El layout Windows x64 verificó ambos SHA-256 y rechazó un payload alterado antes de importar. En una cuenta técnica nueva de prueba, emitió <code>SETUP_B3_INSTALLED</code> y <code>NODE_B3_OK</code> después de importar la OCI propia y de pasar el verificador del perfil. El payload B3 probado tiene SHA-256 <code>d1d9d8b7c1a3b63812a999a520102c536a9a5e48231fe6c65031e270795529ed</code>.</p>
+  <p>El registro del usuario host no adoptó el VHD técnico y el aprovisionador escribió la configuración de ocultación del selector. No se borró la distro de laboratorio del host. Falta verificar el selector visualmente y repetir por el perfil instalado el recorrido completo de los dos visores y la salida de 300 s. Este layout no es un MSI/Burn firmado ni una release de Quetzal.</p>
+</section>
 <section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
   <p class="eyebrow">ENTREGA / QUÉ FALTA PARA MAIN</p>
   <h2 id="b3-main-titulo">Integrar en main sin confundirlo con publicar la beta</h2>
   <ol>
     <li><strong>Quetzal:</strong> integrar su rama de GNX Hybrid en su propio <code>main</code> y fijar el paquete de Quetzal que consumirá Setup. La prerelease de GNX Hybrid no es una release de Quetzal; un bundle de laboratorio tampoco.</li>
     <li><strong>Quetzalcóatl:</strong> revisar el <a href="https://github.com/gnx-lab/quetzalcoatl/pull/2">PR de release</a> contra <code>main</code>. Pages publica un solo catálogo revisado; <code>/beta/</code> conserva enlaces anteriores y el selector lleva al corte archivado. El preflight de Windows y el chequeo de Pages no acreditan el arranque instalado.</li>
-    <li><strong>Antes de declarar instalado:</strong> empaquetar la OCI propia fijada por digest, la plantilla LXC, el bundle Quetzal y el <a href="implementacion.html#ruta-runtime">perfil de tres Quadlets</a> en Setup. Reconstruir y fijar la suma del rootfs WSL con los prerrequisitos de red y KVM. Ejecutar Setup exacto sin Internet bajo la identidad técnica y comprobar por separado visibilidad WSL/selector, persistencia tras reinicio, panel administrativo y el recorrido Windows de dos visores. Confirmar aparte la salida de 300 s en esa misma topología con salida habilitada; el permiso del visor no mide la salida de la microVM.</li>
+    <li><strong>Antes de cerrar B3 de producto:</strong> el <a href="#b3-setup">layout de Setup</a> ya empaqueta y arranca el perfil bajo una cuenta técnica nueva. Falta aceptar el instalable firmado en un host limpio sin Internet, comprobar visualmente el selector, reiniciar y repetir los dos visores por el perfil instalado. Confirmar aparte la salida de 300 s en esa topología con salida habilitada; el permiso del visor no mide la salida de la microVM.</li>
   </ol>
   <p>Un PR revisado puede llevar la receta a <code>main</code> como implementación del candidato sin afirmar aceptación instalada. Publicar la beta exige los gates del instalador. El segundo nodo PVE y macOS no son requisitos de B3.</p>
 </section>
