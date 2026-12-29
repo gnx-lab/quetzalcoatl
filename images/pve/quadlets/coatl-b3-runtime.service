@@ -8,4 +8,6 @@ After=coatl-b3-pve.service
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/libexec/quetzalcoatl/b3/start-runtime.sh
+ExecStop=/usr/libexec/quetzalcoatl/b3/stop-runtime.sh
 TimeoutStartSec=600
+TimeoutStopSec=55

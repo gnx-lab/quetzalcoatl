@@ -72,7 +72,7 @@ printf '%s %s %s\n' "$vmid" "$template_sha" "$bundle_sha" > "$state/runtime.inpu
 install -m 0555 "$dir/../provision-runtime.sh" "$state/provision-runtime.sh"
 install -m 0644 "$work/units/"* "$units/"
 install -m 0644 "$dir/Caddyfile" "$etc/"
-install -m 0755 "$dir/start-runtime.sh" "$dir/verify.sh" "$lib/"
+install -m 0755 "$dir/"{start-runtime,stop-runtime,verify}.sh "$lib/"
 install -m 0644 "$dir/coatl-b3.target" "$dir/coatl-b3-runtime.service" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now coatl-b3.target

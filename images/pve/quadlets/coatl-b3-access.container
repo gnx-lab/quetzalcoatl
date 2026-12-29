@@ -18,3 +18,5 @@ Exec=bridge 127.0.0.1:19459 10.231.73.2:19447 127.0.0.1/32
 
 [Service]
 Restart=on-failure
+# catatonit forwards SIGTERM; the bridge exits with 128 + SIGTERM.
+SuccessExitStatus=143
