@@ -38,7 +38,7 @@
       </nav>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="page-title"><p class="eyebrow">06 / MANTENIMIENTO</p><h1>Contribuir</h1><p class="lead">Registra qué cambia, qué se conserva y cómo se comprobó. El HTML es la fuente de verdad del producto.</p></header>
+      <header class="page-title"><p class="eyebrow">06 / CONTRIBUIR</p><h1>Ayúdanos a mejorar el nodo</h1><p class="lead">Cuenta qué quieres mejorar, qué comportamiento debe conservarse y cómo puede comprobarlo otra persona. Usamos estas páginas HTML para mantener la guía y la evidencia en un solo lugar.</p></header>
 <section class="chapter" id="fuentes"><h2>Árbol de fuentes</h2>
   <p>El árbol versionado contiene solo configuración, scripts de shell, Python, Rust, Go, HTML y CSS. No incluye Markdown, JavaScript independiente, capturas ni binarios; los artefactos de entrega se generan aparte.</p>
   <p>Edita <code>docs/local/src/*.html</code> y regenera con <code>python docs/local/build.py</code>. No edites la salida a mano. <code>python docs/local/build.py --check --export RUTA_NUEVA</code> comprueba los enlaces locales, el catálogo y la vigencia de las páginas antes de exportarlas. Abre <code>docs/local/index.html</code> en escritorio y móvil. Pages valida el PR y publica desde <code>main</code>.</p>
@@ -47,7 +47,7 @@
 <section class="chapter" id="ramas"><h2>Ramas y revisión</h2>
   <p><code>main</code> es la única rama activa permanente. <code>legacy</code> y los tags <code>archive/pre-docs/*</code> preservan el código histórico, no son releases. Los PR históricos #4 y #5 no se fusionan contra el árbol documental.</p>
   <p>Usa un objetivo por PR; nombres en minúsculas con guiones y prefijo <code>docs/</code>, <code>feat/</code>, <code>fix/</code>, <code>refactor/</code>, <code>perf/</code>, <code>test/</code>, <code>ci/</code> o <code>chore/</code>. Para preparar y aceptar un candidato usa <code>release/</code> con la versión completa sin <code>v</code>, desde su rama de construcción; para el resto parte de <code>origin/main</code>. Integra con squash. No fuerces ramas protegidas ni borres ramas con trabajo sin respaldo y decisión explícita.</p>
-  <p>En commits de mantenimiento de Hector, usa <code>Hector &lt;hector@email.gnx&gt;</code> como autor. No se considera firma ni evidencia de autenticidad del instalador.</p>
+  <p>Para publicar, vincula la revisión y los hashes a la evidencia de aceptación de los archivos exactos. Usa un tag SemVer, por ejemplo <code>v0.2.0-beta.1</code>, y marca el lanzamiento de evaluación como <em>prerelease</em>. Comparte <a href="https://github.com/gnx-lab/quetzalcoatl/releases">Releases</a> para elegir la versión y el enlace del tag para citar una específica. El equipo controla por separado la promoción a <em>Latest</em>. Para cambiar archivos publicados, prepara otro tag.</p>
   <p>Haz commits pequeños por frontera: contrato heredado, ajuste de implementación o evidencia del candidato. Incluye el HTML generado en el mismo commit que cambia su fuente.</p>
 </section>
 <section class="chapter" id="guia-legacy" aria-labelledby="legacy-titulo">
