@@ -66,7 +66,7 @@
   <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
   <li id="b1"><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
   <li id="b2"><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><p>En laboratorio se comprobaron dos registros WSL distintos por perfil aunque compartan nombre. En un perfil host limpio, la distro del nodo no debe aparecer en <code>wsl --list --verbose</code>; sí debe aparecer bajo la cuenta técnica. Falta comprobar el selector de sesión visualmente y repetir el recorrido con el candidato exacto.</p><a href="implementacion.html#registro-wsl">Distinguir el registro técnico de las copias de laboratorio →</a></div></li>
-  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Windows ya abrió y revocó visores en un LXC nuevo del PVE OCI de prueba, sin confianza administrativa. Sigue abierta la aceptación desde Setup bajo la identidad técnica.</p><a href="#b3-pve-lxc">Ver la ruta privada probada y su límite →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Aceptación funcional del candidato instalado: revocación selectiva y salida temporal verificadas bajo la identidad técnica.</p><a href="#b3-setup">Ver evidencia y límites de entrega →</a></div></li>
   <li id="b4"><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
   <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
 </ol></section>
@@ -164,7 +164,12 @@
   <p class="eyebrow">EVIDENCIA / B3 · SETUP BAJO CUENTA TÉCNICA</p>
   <h2 id="b3-setup-titulo">Setup importó WSL y arrancó el perfil empaquetado</h2>
   <p>El layout Windows x64 verificó ambos SHA-256 y rechazó un payload alterado antes de importar. En una cuenta técnica nueva de prueba, emitió <code>SETUP_B3_INSTALLED</code> y <code>NODE_B3_OK</code> después de importar la OCI propia y de pasar el verificador del perfil. El payload B3 probado tiene SHA-256 <code>d1d9d8b7c1a3b63812a999a520102c536a9a5e48231fe6c65031e270795529ed</code>.</p>
-  <p>El registro del usuario host no adoptó el VHD técnico y el aprovisionador escribió la configuración de ocultación del selector. No se borró la distro de laboratorio del host. Falta verificar el selector visualmente y repetir por el perfil instalado el recorrido completo de los dos visores y la salida de 300 s. Este layout no es un MSI/Burn firmado ni una release de Quetzal.</p>
+  <p>El registro del usuario host no adoptó el VHD técnico y el aprovisionador escribió la configuración de ocultación del selector. No se borró la distro de laboratorio del host; se detuvo su perfil anterior porque su relay WSL ocupaba el puerto de Access. Se comprobó que el relay de Windows en el puerto de prueba pertenecía a la nueva cuenta técnica.</p>
+  <ul>
+    <li><strong>Visores:</strong> Access Windows usó el Quadlet instalado, sin puente de prueba ni <code>device trust</code>. Con permiso para A solo descubrió A. Ambos visores completaron el saludo RFB; revocar A cortó su WebSocket y rechazó reutilizar la invitación. B respondió por el WebSocket existente y abrió otro, sin cambios en los dos PID Firecracker.</li>
+    <li><strong>Salida:</strong> desde dos Chromium reales, un origen HTTP controlado recibió la primera solicitud aprobada de A y una nueva dentro de la ventana. B pidió permiso propio y no tocó el origen. A los <strong>301,10 s</strong>, una petición nueva de A volvió a pedir aprobación sin alcanzar el origen. No cambió la lista persistente. Se midieron conexiones nuevas, no el corte de un túnel abierto ni el acceso a Internet.</li>
+  </ul>
+  <p><strong>B3 funcional instalado: aprobado para el candidato probado.</strong> El layout no es un MSI/Burn firmado ni una release de Quetzal. La comprobación visual del selector y las pruebas de publicación y mantenimiento siguen separadas.</p>
 </section>
 <section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
   <p class="eyebrow">ENTREGA / QUÉ FALTA PARA MAIN</p>
@@ -172,9 +177,9 @@
   <ol>
     <li><strong>Quetzal:</strong> integrar su rama de GNX Hybrid en su propio <code>main</code> y fijar el paquete de Quetzal que consumirá Setup. La prerelease de GNX Hybrid no es una release de Quetzal; un bundle de laboratorio tampoco.</li>
     <li><strong>Quetzalcóatl:</strong> revisar el <a href="https://github.com/gnx-lab/quetzalcoatl/pull/2">PR de release</a> contra <code>main</code>. Pages publica un solo catálogo revisado; <code>/beta/</code> conserva enlaces anteriores y el selector lleva al corte archivado. El preflight de Windows y el chequeo de Pages no acreditan el arranque instalado.</li>
-    <li><strong>Antes de cerrar B3 de producto:</strong> el <a href="#b3-setup">layout de Setup</a> ya empaqueta y arranca el perfil bajo una cuenta técnica nueva. Falta aceptar el instalable firmado en un host limpio sin Internet, comprobar visualmente el selector, reiniciar y repetir los dos visores por el perfil instalado. Confirmar aparte la salida de 300 s en esa topología con salida habilitada; el permiso del visor no mide la salida de la microVM.</li>
+    <li><strong>Antes de publicar:</strong> aceptar el instalable firmado en un host limpio sin Internet, comprobar visualmente el selector y ejecutar los controles de mantenimiento. La <a href="#b3-setup">aceptación funcional B3</a> no certifica esos pasos ni el instalable final.</li>
   </ol>
-  <p>Un PR revisado puede llevar la receta a <code>main</code> como implementación del candidato sin afirmar aceptación instalada. Publicar la beta exige los gates del instalador. El segundo nodo PVE y macOS no son requisitos de B3.</p>
+  <p>Revisar e integrar el candidato funcional en <code>main</code> no publica la beta. El segundo nodo PVE y macOS no son requisitos de B3.</p>
 </section>
 <section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
   <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
