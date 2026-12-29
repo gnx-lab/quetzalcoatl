@@ -27,9 +27,9 @@
       <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
-          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · prerelease</summary>
           <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
-<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · prerelease</a></nav>
         </details>
         <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
@@ -51,13 +51,13 @@
       <header class="page-title"><p class="eyebrow">02 / CAPACIDADES</p><h1>Qué puedes hacer con el nodo</h1><p class="lead">Explora desde la instalación en Windows hasta el visor de Quetzal. Cada tarjeta enlaza a una guía o al resultado observado.</p></header>
 <section class="chapter" aria-labelledby="leyenda-titulo">
   <h2 id="leyenda-titulo">Cómo leer el catálogo</h2>
-  <div class="legend"><span data-state="Verificado"><strong>Verificado (13)</strong> · resultado observado en el escenario descrito</span>
+  <div class="legend"><span data-state="Verificado"><strong>Verificado (14)</strong> · resultado observado en el escenario descrito</span>
   <span data-state="Implementado"><strong>Implementado (1)</strong> · comportamiento presente en el código</span></div>
 </section>
 <section id="registro" class="chapter" aria-labelledby="registro-titulo">
   <h2 id="registro-titulo">Explorar por área</h2>
   <div id="filtros" class="filters"><fieldset><legend>Área</legend><div class="choices"><label><input type="radio" name="area" checked> Todas</label><label><input type="radio" name="area" id="filter-area-1"> Windows</label><label><input type="radio" name="area" id="filter-area-2"> Imágenes</label><label><input type="radio" name="area" id="filter-area-3"> Red y confianza</label><label><input type="radio" name="area" id="filter-area-4"> Aislamiento LXC</label><label><input type="radio" name="area" id="filter-area-5"> Operación</label><label><input type="radio" name="area" id="filter-area-6"> Quetzal</label><label><input type="radio" name="area" id="filter-area-7"> Entrega</label></div></fieldset><fieldset><legend>Estado</legend><div class="choices"><label><input type="radio" name="state" checked> Todos</label><label><input type="radio" name="state" id="filter-state-1"> Verificado</label><label><input type="radio" name="state" id="filter-state-2"> Implementado</label></div></fieldset></div>
-  <p class="micro">14 capacidades registradas. Combina área y estado para acotar la vista.</p>
+  <p class="micro">15 capacidades registradas. Combina área y estado para acotar la vista.</p>
   <section class="group" data-area="Windows" aria-labelledby="area-1"><h3 id="area-1">Windows</h3><div class="tiles">
     <article class="feature" id="win-01" data-state="Verificado"><p class="eyebrow"><span class="feature-id">WIN-01</span><span class="state">Verificado</span></p><h4>Instalación desde archivos locales</h4><p>Setup comprueba los SHA-256 y los puertos locales antes de crear la cuenta. Una instalación limpia emitió <code>NODE_B3_OK</code>.</p><p class="context"><a href="validacion.html#b2">Ver el resultado en Windows →</a></p></article>
     <article class="feature" id="win-08" data-state="Implementado"><p class="eyebrow"><span class="feature-id">WIN-08</span><span class="state">Implementado</span></p><h4>Cuenta técnica separada</h4><p>El aprovisionador importa WSL bajo la cuenta técnica y escribe la configuración del selector de sesión.</p><p class="context"><a href="implementacion.html#aprovisionamiento">Ver cómo se asigna la distro →</a></p></article>
@@ -84,6 +84,7 @@
   </div></section>
   <section class="group" data-area="Entrega" aria-labelledby="area-7"><h3 id="area-7">Entrega</h3><div class="tiles">
     <article class="feature" id="rel-01" data-state="Verificado"><p class="eyebrow"><span class="feature-id">REL-01</span><span class="state">Verificado</span></p><h4>Quetzal v0.1.0-beta.8</h4><p>La prerelease identifica los paquetes offline para Linux y Windows y publica una suma SHA-256 por archivo.</p><p class="context"><a href="https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8">Ver paquetes de Quetzal →</a></p></article>
+    <article class="feature" id="rel-02" data-state="Verificado"><p class="eyebrow"><span class="feature-id">REL-02</span><span class="state">Verificado</span></p><h4>Quetzalcóatl v0.2.0-beta.1</h4><p>La beta de evaluación se distribuye como un ZIP para Windows x64, con su SHA-256. La instalación exacta se comprobó con la salida externa bloqueada.</p><p class="context"><a href="implementacion.html#setup-b3">Descargar e instalar →</a></p></article>
     <article class="feature" id="rel-03" data-state="Verificado"><p class="eyebrow"><span class="feature-id">REL-03</span><span class="state">Verificado</span></p><h4>Guía navegable</h4><p>El catálogo enlaza a la arquitectura, a los pasos de instalación y a la evidencia de cada prueba.</p><p class="context"><a href="validacion.html#evidencia">Ver el registro de pruebas →</a></p></article>
   </div></section>
 </section>

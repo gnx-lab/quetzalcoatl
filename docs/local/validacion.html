@@ -17,9 +17,9 @@
       <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
-          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · prerelease</summary>
           <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
-<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · prerelease</a></nav>
         </details>
         <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
@@ -42,7 +42,7 @@
 <section id="primeros-pasos" class="chapter" aria-labelledby="empezar">
   <h2 id="empezar">De la guía al nodo</h2>
   <div class="tiles">
-    <article><p class="eyebrow">01 / DISTRIBUCIÓN</p><h3>Encuentra tu versión por tag</h3><p>En GitHub Releases, selecciona el tag de la versión que quieres evaluar. Cada entrada reúne los archivos de esa versión y su manifiesto SHA-256.</p><a href="https://github.com/gnx-lab/quetzalcoatl/releases">Abrir GitHub Releases →</a></article>
+    <article><p class="eyebrow">01 / DISTRIBUCIÓN</p><h3>Descarga la beta para Windows</h3><p>La versión <code>v0.2.0-beta.1</code> reúne el ZIP de instalación para Windows x64 y su suma SHA-256.</p><a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">Abrir la prerelease →</a></article>
     <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>Habilita la virtualización y WSL2 antes de instalar. Usa el diagnóstico de solo lectura para comprobar el hipervisor y la versión de WSL.</p><a href="implementacion.html#preflight">Comprobar el equipo →</a></article>
     <article><p class="eyebrow">03 / INSTALAR</p><h3>Confirma que el nodo está listo</h3><p>Verifica el manifiesto SHA-256, ejecuta <code>Install-B3.ps1</code> como administrador y busca el recibo <code>NODE_B3_OK</code>. Usa un nodo nuevo: la beta no actualiza una instalación previa.</p><a href="implementacion.html#setup-b3">Seguir la guía de Setup →</a></article>
   </div>
@@ -50,7 +50,7 @@
 <section id="entrega" class="chapter" aria-labelledby="offline"><h2 id="offline">Qué significa instalar offline</h2><div class="tiles">
   <article><span class="eyebrow">PREPARAR</span><h3>Windows 11 x64</h3><p>Virtualización y WSL2 preaprovisionadas por separado. El setup debe indicar un prerrequisito ausente sin descargarlo ni cambiar el host.</p></article>
   <article><span class="eyebrow">VERIFICAR</span><h3>Los archivos de una versión concreta</h3><p>El instalador, la raíz WSL y el paquete B3 se leen desde disco. Contrasta sus hashes con el manifiesto de esa versión para verificar la integridad de cada archivo.</p></article>
-  <article><span class="eyebrow">APLICAR</span><h3>Sin abrir internet</h3><p>Probar con salida externa bloqueada antes de instalar, no con cachés llenas de una ejecución previa. APT, pulls y ACME no forman parte del arranque.</p></article>
+  <article><span class="eyebrow">APLICAR</span><h3>Instalar sin salida externa</h3><p>Comprobamos la beta publicada en una cuenta técnica nueva con la salida externa de Setup y WSL bloqueada. El nodo arrancó usando los archivos del ZIP.</p></article>
 </div></section>
 <section id="construccion" class="chapter" aria-labelledby="cortes">
   <p class="eyebrow">INSTALACIÓN / 0.2.0-BETA.1</p>
@@ -170,6 +170,7 @@
     <li><strong>Salida:</strong> un origen HTTP controlado recibió dos conexiones nuevas de Chromium A dentro de la autorización. Chromium B pidió su propio permiso. A los <strong>301,10 s</strong>, una petición nueva de A volvió a pedir aprobación antes de salir. La lista persistente conservó su contenido.</li>
   </ul>
   <p><strong>Resultado:</strong> revocación selectiva y salida temporal verificadas en el candidato de laboratorio identificado por el SHA-256 anterior.</p>
+  <p><strong>Instalación de la beta publicada:</strong> el <a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">ZIP de v0.2.0-beta.1</a> emitió <code>NODE_B3_OK</code> con la salida externa bloqueada. Comprobamos el cierre y la reapertura de ambos puertos durante el ciclo parada → arranque → parada. La cuenta técnica quedó fuera del selector de inicio de sesión en el equipo de prueba.</p>
 </section>
 <section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
   <p class="eyebrow">ENTREGA / REFERENCIAS</p>
@@ -177,7 +178,7 @@
   <ul>
     <li><strong>Paquetes de Quetzal:</strong> <a href="https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8">Quetzal v0.1.0-beta.8</a> ofrece el paquete Linux x86-64 que usa la receta de Setup, junto con su SHA-256.</li>
     <li><strong>Código de Quetzalcóatl:</strong> el <a href="https://github.com/gnx-lab/quetzalcoatl/pull/2">PR #2</a> incorporó Setup, los Quadlets y la evidencia B3 a <code>main</code>.</li>
-    <li><strong>Canal de descarga:</strong> consulta los tags en <a href="https://github.com/gnx-lab/quetzalcoatl/releases">Quetzalcóatl Releases</a>. El procedimiento de evaluación está en <a href="implementacion.html#setup-b3">la guía de Setup</a>.</li>
+    <li><strong>Descarga de Quetzalcóatl:</strong> abre <a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">v0.2.0-beta.1</a> y sigue <a href="implementacion.html#setup-b3">la guía de instalación</a>.</li>
   </ul>
 </section>
 <section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
