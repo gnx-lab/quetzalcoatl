@@ -13,10 +13,20 @@ if (Get-LocalUser | Where-Object Name -EQ $NodeUser) {
 $setup = Join-Path $PSScriptRoot 'QuetzalcoatlSetup.exe'
 $config = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $ComputeEnv).Path).TrimEnd("`r", "`n")
 if ($config -cnotmatch '^PASSWORD_HASH=\$6\$[./a-zA-Z0-9]{1,16}\$[./a-zA-Z0-9]{86}$') { throw 'COMPUTE_ENV invalido.' }
-$required = 'QuetzalcoatlSetup.exe', 'quetzalcoatl-trixie-amd64.tar.gz', 'quetzalcoatl-b3-amd64.tar.gz'
-foreach ($name in $required) {
-    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot $name) -PathType Leaf)) { throw "Falta $name." }
+$ports = 19459, 18447
+foreach ($port in $ports) {
+    $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $port)
+    $listener.ExclusiveAddressUse = $true
+    try {
+        $listener.Start()
+    } catch [Net.Sockets.SocketException] {
+        throw "El puerto Windows 127.0.0.1:$port no esta disponible. Libera el puerto antes de instalar."
+    } finally {
+        $listener.Stop()
+    }
 }
+& $setup --verify-b3
+if ($LASTEXITCODE -ne 0) { throw "Setup rechazo el layout ($LASTEXITCODE). No se creo la cuenta." }
 if (-not $Password) { $Password = Read-Host "Contrasena Windows para $NodeUser" -AsSecureString }
 $account = New-LocalUser -Name $NodeUser -Password $Password -Description 'Quetzalcoatl WSL2 node owner'
 $credential = [pscredential]::new("$env:COMPUTERNAME\$NodeUser", $Password)
@@ -52,6 +62,28 @@ try {
         Get-Content -LiteralPath $stdout, $stderr | Select-Object -Last 20 | Write-Host
         throw "Setup termino con codigo $($process.ExitCode)."
     }
+    # WSL starts the Windows listener asynchronously. A Linux-side TCP probe
+    # cannot tell which Windows account owns the relay on this shared port.
+    $deadline = [Diagnostics.Stopwatch]::StartNew()
+    do {
+        $missing = foreach ($port in $ports) {
+            $relay = Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+            if (-not $relay) { $port; continue }
+            foreach ($pidOfRelay in $relay.OwningProcess) {
+                $processOfRelay = Get-CimInstance Win32_Process -Filter "ProcessId = $pidOfRelay"
+                if ($processOfRelay -and $processOfRelay.Name -eq 'wslrelay.exe') {
+                    $owner = Invoke-CimMethod -InputObject $processOfRelay -MethodName GetOwnerSid
+                    if ($owner.ReturnValue -eq 0 -and $owner.Sid -eq $account.SID.Value) { continue }
+                }
+                throw "El puerto Windows 127.0.0.1:$port no pertenece al relay WSL de $NodeUser."
+            }
+        }
+        if (-not $missing) { break }
+        if ($deadline.Elapsed.TotalSeconds -ge 15) {
+            throw "No aparecio el relay WSL de $NodeUser en los puertos Windows: $($missing -join ', ')."
+        }
+        Start-Sleep -Milliseconds 250
+    } while ($true)
     Get-Content -LiteralPath $stdout | Where-Object { $_ -match '^SETUP_B3_INSTALLED ' }
     "NODE_B3_OK $NodeUser $($account.SID.Value)"
 } catch {

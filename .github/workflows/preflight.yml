@@ -2,16 +2,32 @@ name: Windows preflight
 
 on:
   push:
-    branches: ['release/0.2.0-beta.1']
-    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', '.github/workflows/preflight.yml']
+    branches: [main, 'release/0.2.0-beta.1']
+    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', 'images/pve/**', '.github/workflows/preflight.yml']
   pull_request:
-    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', '.github/workflows/preflight.yml']
+    paths: ['apps/preflight/**', 'installer/**', 'images/wsl/**', 'images/pve/**', '.github/workflows/preflight.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  quadlets:
+    name: Validate B3 scripts and Quadlets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Generate units with the Trixie Podman version
+        run: |
+          base=$(awk '$1 == "FROM" { print $2 }' images/wsl/Containerfile)
+          podman run --rm -v "$PWD:/src:ro" "$base" bash -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends podman
+            cd /src
+            bash images/pve/check-quadlets.sh
+          '
   preflight:
     runs-on: windows-latest
     env:
