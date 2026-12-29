@@ -36,6 +36,14 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Parse the B3 installer with Windows PowerShell
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'installer/Install-B3.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors -join "`n") }
       - run: cargo fmt --check --manifest-path apps/preflight/Cargo.toml
       - run: cargo test --locked --manifest-path apps/preflight/Cargo.toml
       - run: cargo build --release --locked --manifest-path apps/preflight/Cargo.toml

@@ -2,6 +2,3 @@
 Description=Quetzalcóatl B3 candidate profile
 Requires=coatl-b3-pve.service coatl-b3-runtime.service coatl-b3-caddy.service coatl-b3-access.service
 After=coatl-b3-runtime.service coatl-b3-caddy.service coatl-b3-access.service
-
-[Install]
-WantedBy=multi-user.target
