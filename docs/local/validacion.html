@@ -153,6 +153,13 @@
   <p><strong>Correcciones observadas:</strong> la extracción de PVE necesitó permisos de travesía para el UID mapeado, la imagen Chromium expandida excedió el <code>/tmp</code> en memoria y el Runtime no necesitaba esperar a networkd en una interfaz configurada por PVE con ifupdown. Se conservó el LXC no privilegiado y no se elevó su límite de memoria para instalar.</p>
   <p><strong>No equivale a B3 instalado:</strong> se ensayó la receta <a href="implementacion.html#ruta-runtime">por fases</a> con una imagen PVE externa fijada por digest, no con la OCI propia ni desde Setup. El puente de prueba no acredita el Quadlet de Access, una red externa ni la salida de 300 s: la interfaz del LXC no tiene puerta de enlace en este ensayo.</p>
 </section>
+<section id="b3-quadlets" class="chapter" aria-labelledby="b3-quadlets-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · QUADLETS EN WSL DE LABORATORIO</p>
+  <h2 id="b3-quadlets-titulo">PVE, Caddy y Access bajo un solo target</h2>
+  <p>Podman generó y arrancó las tres unidades desde el perfil de Quetzalcóatl. El verificador obtuvo HTTP 200 a través de Caddy con TLS validado y comprobó el listener local de Access y la ausencia de puertos publicados directamente por PVE.</p>
+  <p>Detener y volver a arrancar el target cerró los dos listeners y recreó el OCI conservando VMID, volumen del LXC, identidad Fungi y CA del PVE. Se reconstruyó el rootfs WSL con las dependencias del perfil; ese tarball de verificación no sustituye el insumo fijado del instalador.</p>
+  <p>Esta prueba de ciclo verifica la plataforma y sus endpoints. No repite la revocación de dos visores del <a href="#b3-pve-lxc">piloto de LXC</a> ni ejecuta Setup bajo la identidad técnica.</p>
+</section>
 <section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
   <p class="eyebrow">ENTREGA / QUÉ FALTA PARA MAIN</p>
   <h2 id="b3-main-titulo">Integrar en main sin confundirlo con publicar la beta</h2>
