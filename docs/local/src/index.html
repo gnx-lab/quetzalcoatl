@@ -1,13 +1,13 @@
 <section class="hero" aria-labelledby="titulo">
   <div>
     <p class="eyebrow">01 / VISIÓN GENERAL</p>
-    <h1 id="titulo">Tu infraestructura.<br><em>Tu operación.</em></h1>
-    <p class="lead">Prepara un nodo privado desde Windows para operar Quetzal. Un recorrido de extremo a extremo: instalación offline, identidad dedicada, acceso HTTPS y estado recuperable.</p>
+    <h1 id="titulo">Tus escritorios.<br><em>Tu infraestructura.</em></h1>
+    <p class="lead">Creamos Quetzalcóatl para que puedas ejecutar escritorios Quetzal en un nodo privado desde Windows. Instala el nodo con archivos locales y comparte un visor, no tu red.</p>
     <div class="actions"><a class="primary" href="validacion.html#primeros-pasos">Primeros pasos →</a><a class="secondary" href="capacidades.html">Explorar capacidades</a></div>
-    <p class="micro">Windows 11 x64 · Debian 13 Trixie · Instalador beta en preparación</p>
+    <p class="micro">Windows 11 x64 · WSL2 con Debian 13 · Beta de evaluación B3</p>
   </div>
   <figure class="signal">
-    <figcaption><span>NODO / 01</span><span>TOPOLOGÍA OBJETIVO</span></figcaption>
+    <figcaption><span>NODO / 01</span><span>TOPOLOGÍA PROBADA EN B3</span></figcaption>
     <div class="hero-art" aria-hidden="true">Q</div>
     <ol class="rail">
       <li><span>01</span><div><strong>Windows</strong><small>Instalador y control administrativo</small></div></li>
@@ -15,25 +15,25 @@
       <li><span>03</span><div><strong>Proxmox → LXC</strong><small>Imagen propia y guest no privilegiado</small></div></li>
       <li><span>04</span><div><strong>Quetzal</strong><small>KVM · Runtime · Access</small></div></li>
     </ol>
-    <p class="signal-foot"><span>ARQUITECTURA PROPUESTA</span><a href="arquitectura.html#capas">Ver capas →</a></p>
+    <p class="signal-foot"><span>DEL HOST AL ESCRITORIO</span><a href="arquitectura.html#capas">Ver capas →</a></p>
   </figure>
 </section>
 <section class="chapter" aria-labelledby="valor">
-  <p class="eyebrow">02 / QUÉ QUEREMOS CONSERVAR</p>
-  <h2 id="valor">El valor está en las fronteras.</h2>
+  <p class="eyebrow">02 / QUÉ PUEDES HACER</p>
+  <h2 id="valor">Comparte el acceso, no el control.</h2>
   <div class="tiles">
-    <article><span class="eyebrow">OPERAR</span><h3>Una identidad dedicada</h3><p>Windows controla el nodo por un canal privilegiado; el navegador no administra la WSL ni el host.</p></article>
-    <article><span class="eyebrow">ENTREGAR</span><h3>Artefactos sin dependencias ocultas</h3><p>Preparar, verificar y cargar el paquete, las raíces y las imágenes antes de arrancar, sin tirar de registros.</p></article>
-    <article><span class="eyebrow">CONSERVAR</span><h3>Estado con propietario</h3><p>Una actualización no es una recreación. Identidad, CA, VMID y sesiones tienen su ciclo de vida.</p></article>
+    <article><span class="eyebrow">INSTALAR</span><h3>Todo lo necesario en local</h3><p>Con WSL2 y la virtualización ya habilitadas, Setup verifica los archivos e importa las imágenes sin descargar paquetes durante la instalación.</p></article>
+    <article><span class="eyebrow">COMPARTIR</span><h3>Una invitación, un visor</h3><p>Quien recibe una invitación ve ese escritorio. No obtiene acceso al panel de administración, a la API ni al resto de la red.</p></article>
+    <article><span class="eyebrow">AUTORIZAR</span><h3>Salida temporal por escritorio</h3><p>Aprueba un destino durante cinco minutos para una sesión. La aprobación no se aplica a otros escritorios ni cambia la lista permanente.</p></article>
   </div>
 </section>
 <section class="chapter" aria-labelledby="recorridos">
   <p class="eyebrow">03 / ELIGE UN RECORRIDO</p>
   <h2 id="recorridos">Del propósito a la prueba.</h2>
   <div class="tiles">
-    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a> · <a href="implementacion.html#comandos">Comandos locales</a></article>
+    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Revisa los requisitos para un nodo nuevo y reconoce cuándo Setup terminó correctamente.</p><a href="validacion.html#entrega">Preparar el equipo →</a> · <a href="implementacion.html#setup-b3">Ver el instalador</a></article>
     <article><span class="eyebrow">INTEGRADOR</span><h3>Entender cada capa</h3><p>Qué datos cruzan la frontera, quién hace cada operación y qué se debe rechazar.</p><a href="arquitectura.html#capas">Recorrer la arquitectura →</a></article>
     <article><span class="eyebrow">REVISOR</span><h3>Seguir el alcance de la beta</h3><p>Capacidades vigentes, dependencias y evidencia. Los stacks del fork anterior no forman parte de la entrega.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
   </div>
 </section>
-<aside class="callout checkpoint"><p class="eyebrow">B3 PARCIAL EN LABORATORIO</p><h2>Quitar acceso no apaga el escritorio.</h2><p>Se comprobó el corte de un visor sin afectar al otro. Falta integrarlo con un permiso remoto que solo autorice ver ese escritorio.</p><a href="implementacion.html#control-del-visor">Entender los tres controles →</a> · <a href="validacion.html#b3-revocacion">Ver evidencia y bloqueantes →</a></aside>
+<aside class="callout checkpoint"><p class="eyebrow">COMPROBADO EN EL NODO INSTALADO</p><h2>Quitar acceso no apaga el escritorio.</h2><p>Probamos dos visores desde Windows: revocamos uno, el otro siguió conectado y ambos escritorios permanecieron en ejecución.</p><a href="implementacion.html#control-del-visor">Qué ocurre al revocar →</a> · <a href="validacion.html#b3-setup">Ver la prueba y sus límites →</a></aside>

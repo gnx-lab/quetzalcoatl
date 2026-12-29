@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Árbol, insumos, actualizaciones y activación de workloads.">
+  <meta name="description" content="Cómo preparar, instalar y comprobar un nodo nuevo.">
   <title>Implementación · Quetzalcóatl</title>
   <link rel="stylesheet" href="brand.css">
   
@@ -38,36 +38,26 @@
       </nav>
     </aside>
     <main id="main" tabindex="-1">
-      <header class="page-title"><p class="eyebrow">05 / IMPLEMENTACIÓN · BETA.1</p><h1>Un nodo, perfiles explícitos</h1><p class="lead">Contrato de construcción de <code>release/0.2.0-beta.1</code>. El diagnóstico y Setup cubren el primer corte del host: comprobar Windows e importar una raíz WSL local. El nodo completo requiere un bundle y aceptación aparte.</p></header>
-<section class="chapter" id="arbol" aria-labelledby="arbol-titulo"><h2 id="arbol-titulo">Árbol según propietarios</h2>
-<pre><code>apps/preflight/    Diagnóstico Windows comprobable (implementado)
-apps/node/         CLI gnx, servicio Windows y autorización
-installer/        MSI WiX y, si aporta valor, Burn
-images/debian/     Base Trixie amd64 fijada
-images/wsl/        Rootfs WSL2 Trixie con systemd y Podman
-images/pve/        Imagen OCI propia Proxmox
-images/lxc/        Plantilla Debian Trixie para guests
-config/wsl/        Quadlets de Proxmox, Caddy y Quetzal Access/Fungi
-config/pve/        Almacenamiento, red y definición de los LXC
-docs/local/        Especificación HTML y exportador</code></pre>
-<p>Separar apps, instalador, imágenes y configuración. Versionar recetas y políticas, no instancias, credenciales ni datos de clientes. La identidad de un recurso se comprueba por recibo, no por su nombre.</p>
+      <header class="page-title"><p class="eyebrow">05 / GUÍA TÉCNICA · BETA.1</p><h1>Prepara y opera un nodo B3</h1><p class="lead">Si ya tienes los archivos de la beta, ve a <a href="#setup-b3">instalar el nodo</a>. Si vas a construirlos, aquí encontrarás el origen de cada pieza y cómo comprobarla.</p></header>
+<section class="chapter" id="arbol" aria-labelledby="arbol-titulo"><h2 id="arbol-titulo">Dónde encontrar cada pieza</h2>
+<pre><code>apps/preflight/       Diagnóstico de Windows y WSL2
+installer/           Setup y aprovisionamiento PowerShell
+images/wsl/          Raíz Debian 13 con systemd y Podman
+images/pve/          Imagen OCI de Proxmox, plantilla LXC y empaquetado B3
+images/pve/quadlets/ Unidades, red y verificador del nodo
+docs/local/          Fuentes HTML y exportador</code></pre>
+<p>El repositorio guarda recetas y configuración, no instancias, credenciales ni datos. Para identificar una instalación, usa los recibos y la cuenta propietaria; el nombre de la distro no basta.</p>
 </section>
 <section class="chapter" id="offline" aria-labelledby="offline-titulo"><h2 id="offline-titulo">Layout offline y PVE</h2>
 <div class="tiles"><article><h3>Tres artefactos distintos</h3><p>Un rootfs WSL2 Debian 13 propio, un OCI compute construido con el Containerfile de Proxmox, y un template LXC Trixie. El primero contiene Podman y unidades; el segundo ejecuta PVE y el tercero define el guest. El pin histórico de WSL era Fedora, no un rootfs Trixie reutilizable.</p></article>
-<article><h3>Quetzal como distribución fijada</h3><p>El bundle incluye el paquete Linux x86_64 completo de Quetzal, no solo gnxbox: binario, Firecracker, kernel, template Chromium y auxiliares. Referencia comprobada: beta.7, 594.334.983 bytes, SHA-256 <code>d87740273235f0f143b3e6ab0b27a8cf84c5baea4096c8600d55123705464814</code>. Meter los bytes y su digest en el manifiesto offline; no descargar Latest en destino ni incorporar fuentes a este repo.</p></article>
-<article><h3>PVE actual y segundo nodo</h3><p>Hoy basta un OCI PVE en WSL. El segundo OCI se probará dentro de un LXC dedicado. <a href="#pve-oci">Separación de build y despliegue →</a></p></article></div>
+<article><h3>Quetzal como insumo fijado</h3><p>Usa el paquete Linux x86-64 de <a href="https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8">Quetzal v0.1.0-beta.8</a> y su archivo SHA-256. Incluye el binario, Firecracker, kernel, imagen Chromium y auxiliares. El equipo de destino usa esos archivos locales, sin resolver versiones ni descargar por su cuenta.</p></article>
+<article><h3>Una imagen para el nodo PVE</h3><p>El OCI de PVE se prepara aparte del rootfs de Windows Subsystem for Linux. <a href="#pve-oci">Ver la topología →</a></p></article></div>
 <p><code>bash images/wsl/build.sh ROOTFS.tar.gz</code> se comprobó con Podman rootless en Linux: construye desde Debian amd64 fijado por digest, crea un contenedor sin arrancarlo y exporta su filesystem. No necesita Docker Engine ni un daemon de Podman. Con Podman rootful y Netavark/nftables, el host de build necesita <code>nft</code>. La raíz incluye systemd y Quadlet y registra el inventario de paquetes. Setup sigue fijado al SHA-256 del tarball aceptado; una reconstrucción es otro candidato hasta verificar sus bytes.</p>
 </section>
 <section class="chapter" id="pve-oci" aria-labelledby="pve-oci-titulo">
-  <h2 id="pve-oci-titulo">PVE-1 en WSL; PVE-2 dentro de LXC</h2>
-  <p>La WSL de laboratorio usa el Setup Trixie para importar una base Debian con systemd y Podman. Sirve para experimentar con PVE, no cuenta como nodo PVE nativo. El <a href="https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_13_Trixie">manual de Proxmox para Trixie</a> requiere instalar y arrancar el kernel de Proxmox. Importar un rootfs preparado no cambia el <a href="https://learn.microsoft.com/en-us/windows/wsl/wsl-config">kernel que arranca la VM WSL</a>. Copiar el manual a un script tampoco resuelve esa frontera. No se instala ese kernel, GRUB ni se modifica <code>.wslconfig</code> para esta entrega.</p>
-  <ol>
-    <li><strong>Build:</strong> conservar el rootfs WSL base. Construir aparte una OCI Trixie con los paquetes de espacio de usuario de PVE, usando repositorios y versiones fijados. Empaquetar por digest esa OCI y la plantilla LXC. El Setup importa WSL; no ejecuta APT ni crea el clúster.</li>
-    <li><strong>Topología del candidato:</strong> WSL aloja un solo nodo PVE OCI, además de los Quadlets de Caddy y Quetzal. PVE-1 aloja el LXC no privilegiado de Runtime. El MSI todavía no aprovisiona ese LXC ni forma un clúster.</li>
-    <li><strong>Segundo nodo:</strong> preparar otro LXC dedicado, separado del Runtime, para ejecutar PVE-2 como OCI. Validar primero el motor anidado, systemd, cgroups, FUSE, almacenamiento y red estable; no elevar el guest del Runtime para conseguirlo. El segundo OCI genera hostname, IP, claves y estado de <code>/etc/pve</code> propios, sin clonar el estado de PVE-1.</li>
-    <li><strong>Unión posterior:</strong> comprobar reloj, resolución mutua, enlaces Corosync y almacenamiento antes de unir PVE-2 sin guests. Aceptar con <code>pvecm status</code> y <code>pvecm nodes</code>. El LXC separa ejecución y estado, no el fallo físico; si PVE-1 aloja el LXC de PVE-2, una caída de PVE-1 puede tumbar ambos. Consultar <a href="https://pve.proxmox.com/pve-docs/chapter-pvecm.html">los requisitos de quorum</a> sin prometer HA.</li>
-  </ol>
-  <p><strong>Estado:</strong> se probó un PVE en OCI con un LXC; la imagen propia reproducible, el segundo nodo y la unión del clúster no están aceptados.</p>
+  <h2 id="pve-oci-titulo">Proxmox dentro de WSL</h2>
+  <p>WSL ejecuta Debian 13 con systemd y Podman sobre el <a href="https://learn.microsoft.com/en-us/windows/wsl/wsl-config">kernel de WSL</a>. La imagen OCI contiene el espacio de usuario de Proxmox; proviene de una base fijada por digest.</p>
+  <p>Setup carga el OCI y la plantilla desde disco. PVE aloja el LXC no privilegiado del Runtime, y WSL aloja también los Quadlets de Caddy y Access.</p>
 </section>
 <section class="chapter" id="quadlets-wsl" aria-labelledby="quadlets-titulo">
   <h2 id="quadlets-titulo">Tres Quadlets en WSL</h2>
@@ -88,7 +78,7 @@ docs/local/        Especificación HTML y exportador</code></pre>
   <p>La receta crea <code>vmbrq3</code> para un LXC no privilegiado. La red entre PVE y el LXC no tiene puerta de enlace. La única entrada prevista desde la red privada de Podman reenvía TCP <code>19447</code> al Fungi de ese LXC. La API de Runtime queda en loopback del LXC. Caddy no participa en el transporte del invitado.</p>
   <p>Para desplegar el perfil completo, usa el <a href="#setup-b3">layout offline de Setup</a>. El empaquetador incluye la OCI propia de Quetzalcóatl basada en una revisión fija de PVE, Caddy, la base del puente de Access, la plantilla LXC y el paquete Quetzal. La instalación importa las imágenes con Podman y fija sus digests; no usa Docker Engine ni descarga paquetes.</p>
   <p><code>coatl-b3.target</code> coordina tres Quadlets: PVE en una red Podman interna sin publicar puertos, Caddy en <code>https://compute.quetzalcoatl.localhost:18447</code> y Access en <code>127.0.0.1:19459</code> con destino Fungi. La unidad del Runtime prepara/reabre solo el LXC de la receta; Caddy toma la CA del PVE y no la reemplaza si cambia. El navegador debe confiar explícitamente en la CA de Caddy para abrir el panel. Para verificar TLS y los endpoints, usa <code>sudo /usr/libexec/quetzalcoatl/b3/verify.sh</code>. Para detener el perfil sin borrar discos, usa <code>systemctl stop coatl-b3.target</code>.</p>
-  <p>La red interna no acredita la salida temporal de 300 s. Consulta el <a href="validacion.html#b3-main">estado de aceptación</a> antes de promover el candidato.</p>
+  <p>La ruta privada permite entrar al visor. La política de salida de 300 s se comprueba aparte con <a href="validacion.html#b3-setup">peticiones desde cada escritorio</a>.</p>
 </section>
 <section class="chapter" id="setup-b3" aria-labelledby="setup-b3-titulo">
   <h2 id="setup-b3-titulo">Layout offline de Setup B3</h2>
@@ -97,25 +87,23 @@ docs/local/        Especificación HTML y exportador</code></pre>
     <li>Ejecuta <code>bash images/pve/package-b3.sh quetzalcoatl-b3-amd64.tar.gz PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE</code>. En Windows, ejecuta <code>installer/Build-B3.ps1 -Rootfs ROOTFS -Payload PAYLOAD -Output LAYOUT</code>. Setup fija ambos SHA-256 al compilar. El layout contiene el EXE, ambos archivos y el aprovisionador.</li>
     <li>Desde un layout local legible por usuarios normales, ejecuta <code>Install-B3.ps1 -ComputeEnv ARCHIVO</code> como administrador Windows. <code>ARCHIVO</code> contiene solo <code>PASSWORD_HASH=</code> seguido del hash SHA-512 crypt de la contraseña de PVE. El script crea una cuenta técnica sin privilegios de administrador; Setup importa WSL bajo su perfil y activa el target. Reserva al menos 24 GiB libres. No reutiliza cuentas ni distribuciones existentes.</li>
   </ol>
-  <p>Antes de crear la cuenta técnica, <code>Install-B3.ps1</code> comprueba que los puertos de loopback de Windows <code>19459</code> (Access) y <code>18447</code> (administración HTTPS) están libres y ejecuta <code>QuetzalcoatlSetup.exe --verify-b3</code> para verificar ambos archivos sin importar nada. <code>NODE_B3_OK</code> exige que el perfil pase su verificador dentro de WSL y que ambos puertos de Windows pertenezcan al relay WSL de la cuenta nueva. No es un recibo de aceptación de los visores ni de publicación de la beta. El layout no es un MSI ni un Burn firmado.</p>
+  <p>Antes de crear la cuenta, Setup verifica ambos archivos y comprueba que los puertos locales <code>19459</code> (Access) y <code>18447</code> (administración HTTPS) están libres. Espera <code>NODE_B3_OK</code>: confirma el arranque dentro de WSL y que ambos puertos pertenecen al relay de la cuenta nueva. No sustituye la prueba de los visores.</p>
 </section>
 <section class="chapter" id="control-del-visor" aria-labelledby="control-visor-titulo">
-  <p class="eyebrow">GUÍA DEL OPERADOR / COMPORTAMIENTO PROPUESTO</p>
+  <p class="eyebrow">GUÍA DEL OPERADOR / TRES ACCIONES DISTINTAS</p>
   <h2 id="control-visor-titulo">¿Quieres salir, quitar acceso o detener el escritorio?</h2>
   <div class="tiles">
     <article><h3>Cerrar mi visor</h3><p>Cierras tu pestaña. El escritorio sigue trabajando y tu permiso puede seguir siendo válido para reconectar.</p></article>
     <article><h3>Revocar un acceso</h3><p>Desconectas el visor de esa publicación y bloqueas su reapertura. El escritorio y sus datos siguen intactos; otras publicaciones siguen activas.</p></article>
     <article><h3>Detener el escritorio</h3><p>Paras la microVM y cortas todos sus visores. No borras su disco, pero puedes perder el trabajo que no guardaste.</p></article>
   </div>
-  <aside class="callout"><h3>Qué mostrar al revocar</h3><p>En la confirmación: qué persona y qué escritorio se verán afectados. Tras comprobar el corte: <strong>«Acceso retirado. El escritorio sigue encendido.»</strong> Si no se pudo comprobar: <strong>«No pudimos confirmar el cierre.»</strong> No usar «sin conexión» para una revocación confirmada: la respuesta correcta es pedir un permiso nuevo, no reintentar la misma invitación.</p></aside>
-  <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. La prueba de <a href="validacion.html#b3-revocacion">corte selectivo</a> acredita el cierre local de la conexión, no la entrega remota de esta experiencia.</p>
+  <aside class="callout"><h3>Después de revocar</h3><p>La invitación anterior deja de abrir el visor. Para volver a compartir ese escritorio, emite una invitación nueva.</p></aside>
+  <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-setup">Así comprobamos la revocación desde Access en Windows</a>.</p>
 </section>
-<section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Ciclo e identidad del nodo</h2>
-<p>SCM instala y gobierna el servicio. Este verifica el bundle antes de importar la raíz bajo su cuenta dedicada. Persiste SID, GUID, BasePath y VHD bajo ACL; una instalación parcial propia, un recurso ajeno y un estado desconocido tienen resultados distintos. El MSI directo aplica los mismos controles que su lanzador, sin scripts Linux elevados dentro de la transacción.</p>
-<p><code>gnx status</code> no arranca ni repara. <code>gnx start</code> y <code>gnx stop</code> respetan la versión aplicada, la identidad y la intención persistida. Activar un perfil reserva identidad y recibo antes de crear un guest y no duplica en un reintento reconocido. La retirada quita solo lo propio y conserva la distro, CA y datos; la restauración comprueba esos recursos a partir de un respaldo externo al VHD.</p></section>
-<section class="chapter" id="update" aria-labelledby="update-titulo"><h2 id="update-titulo">gnx update en la beta</h2>
-<p>La serie 0.0.43 sí tenía rutas de <code>gnx update</code>; la beta conserva el contrato útil y reduce el mecanismo. <code>gnx update --check --from ARCHIVO</code> observa identidad, firma, hashes, versión, disco y cambios esperados sin instalar. <code>gnx update --apply --from ARCHIVO</code> requiere administrador, autorización y exclusión; delega a la transacción MSI/Burn y conserva SID, GUID, VMID, CA, discos e intención de parada. Windows y Linux registran versiones aplicadas por separado.</p>
-<p>El orquestador devuelve resultado observado o desconocido, conserva el recibo y no repite a ciegas. Una actualización no es reprovisionar un VHD. La beta no requiere feeds, autoactualización ni un índice de imágenes mutable.</p>
+<section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Comprobar y detener el nodo</h2>
+<p>Dentro de la distro técnica, usa <code>sudo /usr/libexec/quetzalcoatl/b3/verify.sh</code> para comprobar unidades y endpoints. Detén el perfil con <code>sudo systemctl stop coatl-b3.target</code> para conservar sus discos.</p></section>
+<section class="chapter" id="update" aria-labelledby="update-titulo"><h2 id="update-titulo">Instalaciones nuevas y referencia histórica</h2>
+<p>Usa el instalador B3 para crear un nodo bajo una cuenta nueva. Para consultar el comportamiento de <code>gnx update</code> en 0.0.43, visita la <a href="contribuir.html#guia-legacy">referencia histórica del Core</a>.</p>
 </section>
 <section class="chapter" id="preflight" aria-labelledby="preflight-titulo"><h2 id="preflight-titulo">Diagnóstico y Setup WSL2</h2><p><code>QuetzalcoatlPreflight.exe</code> consulta edición/build, arquitectura, VirtualMachinePlatform, hipervisor, indicadores de reinicio y versión de WSL. No modifica el host. <code>QuetzalcoatlSetup.exe --check</code> añade la comprobación de espacio, colisiones y digest del tarball junto al EXE.</p><p><code>--install</code> importa <code>Quetzalcoatl</code> mediante WSL2 desde ese tarball local, en LocalAppData y bajo la cuenta Windows que hace la prueba. No descarga, habilita características, inicia la distro ni sustituye una existente. La raíz configura el usuario Linux no privilegiado <code>quetzal</code>, sin montaje automático de unidades ni interop.</p><p>Es un setup de importación, no el instalador del nodo: aún no instala MSI, servicio, cuenta Windows dedicada, PVE ni Quetzal. La comprobación del digest requiere un EXE recibido por un canal confiable; no equivale a una firma Authenticode.</p>
 <p><strong>Prueba del corte:</strong> Windows 11 con WSL 2.7.14 importó Debian 13.8 desde el tarball local. Setup rechazó un tarball ausente, uno alterado y una segunda instalación. La sesión systemd y Podman rootless iniciaron y ejecutaron un contenedor creado localmente, con red desactivada y sin pull. El cargador de módulos del kernel informó un fallo en el anfitrión de laboratorio; este corte no valida KVM ni el arranque de PVE.</p></section>
@@ -128,9 +116,8 @@ docs/local/        Especificación HTML y exportador</code></pre>
 </section>
 <section class="chapter" id="aprovisionamiento" aria-labelledby="provision-titulo">
   <h2 id="provision-titulo">Aprovisionar sin usar el perfil habitual del host</h2>
-  <p>El MSI coloca <code>Provision-Wsl.ps1</code> junto al Setup y al tarball, pero no ejecuta el script en la transacción. En Windows PowerShell x64 elevado, desde esa carpeta, ejecuta <code>.\Provision-Wsl.ps1</code>. Verifica los insumos antes de crear <code>QuetzalcoatlNode</code>, la excluye del selector de inicio de sesión e importa WSL con sus credenciales y perfil.</p>
-  <p>Para una cuenta técnica ya aprovisionada, <code>.\Provision-Wsl.ps1 -HideExistingSid SID_CONFIRMADO</code> exige el SID del recibo de importación y solo cambia el selector de inicio de sesión. No cambia la contraseña, ni el registro WSL, ni el VHD. Ocultar una opción no revoca derechos de inicio ni oculta la cuenta a administradores.</p>
-  <p>Usa <code>--install</code> directamente solo para una prueba que deba vivir bajo la cuenta que ejecuta Setup. Una distro de laboratorio ya registrada bajo el host no se traslada ni se desregistra mediante este script. <a href="validacion.html#b2">Criterios de comprobación →</a></p>
+  <p><code>Install-B3.ps1</code> crea <code>QuetzalcoatlNode</code> e importa WSL con sus credenciales y perfil. Configura Windows para ocultar la cuenta en el selector; esa configuración no revoca derechos de inicio de sesión ni la oculta a administradores.</p>
+  <p>Usa <code>--install</code> directamente solo para una prueba que deba vivir bajo tu cuenta. El layout B3 no traslada, modifica ni desregistra una distro existente del host. <a href="validacion.html#b2">Ver lo que falta comprobar en Windows →</a></p>
   <h3 id="registro-wsl">Qué distro ve cada perfil</h3>
   <p>En el original GnX Core 0.0.43 (<code>e4af9d7</code>), <code>identity.rs</code> iniciaba sesión como la cuenta de servicio, verificaba su SID y cargaba su perfil. <code>bootstrap.rs</code> ejecutaba <code>wsl --import</code> con ese token y comprobaba SID, GUID y ruta. El servicio no importaba primero en la sesión habitual para ocultar después el nombre.</p>
   <p>Se comprobó que el nodo de laboratorio tiene su propio GUID y VHD en el perfil de <code>QuetzalcoatlNode</code>. Las entradas <code>Quetzalcoatl</code> y <code>Quetzalcoatl-Trixie</code> del host tienen otros GUID y otros VHD. Se preservan las dos: <code>wsl --manage --move</code> cambia la ubicación, no la cuenta propietaria; importar una copia no elimina el registro de origen. No hay una opción soportada para ocultar una distro de la lista de su propio propietario conservando intacto su registro.</p>

@@ -13,8 +13,8 @@ PAGES = {
     "index.html": ("Visión general", "Qué hace Quetzalcóatl y cuál es el alcance del nodo privado."),
     "capacidades.html": ("Capacidades", "Inventario de capacidades, su estado y sus límites."),
     "arquitectura.html": ("Arquitectura", "Recorrido desde el instalador Windows hasta el escritorio Quetzal."),
-    "validacion.html": ("Validación", "Entrega offline, gates de aceptación y publicación beta."),
-    "implementacion.html": ("Implementación", "Árbol, insumos, actualizaciones y activación de workloads."),
+    "validacion.html": ("Validación", "Primeros pasos, resultados comprobados y estado de publicación."),
+    "implementacion.html": ("Implementación", "Cómo preparar, instalar y comprobar un nodo nuevo."),
     "contribuir.html": ("Contribuir", "Flujo de cambios y contrato documental."),
 }
 PREVIOUS = "lean-01.html"
@@ -24,21 +24,16 @@ ARCHIVE = "https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de20934
 LEGACY = "https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/"
 REFERENCES = {
     "https://github.com/gnx-lab/quetzalcoatl/pull/2",
+    "https://github.com/gnx-lab/quetzalcoatl/releases",
+    "https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8",
     "https://github.com/gnx-lab/quetzal/issues/2",
     "https://github.com/gnx-lab/gnx-hybrid/releases/tag/v0.8.2-rc.2",
     "https://github.com/mayas-alas/quetzal/issues/17",
-    "https://pve.proxmox.com/wiki/Install_Proxmox_VE_on_Debian_13_Trixie",
-    "https://pve.proxmox.com/pve-docs/chapter-pvecm.html",
     "https://learn.microsoft.com/en-us/windows/wsl/wsl-config",
 }
 STATES = {
-    "Verificado": "resultado observado en el alcance indicado",
-    "Implementado": "presente en el código; sin aceptación en el entorno objetivo",
-    "Prueba decisiva": "el resultado de esta prueba decide si avanzar",
-    "Bloqueado": "no se puede aceptar hasta resolver el bloqueante indicado",
-    "Base propuesta": "contrato de diseño; no acredita implementación",
-    "Histórico": "referencia 0.0.43; no cuenta como avance de la beta",
-    "Exploración": "investigación; sin compromiso de entrega",
+    "Verificado": "resultado observado en el escenario descrito",
+    "Implementado": "comportamiento presente en el código",
 }
 
 
