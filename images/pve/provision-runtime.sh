@@ -25,19 +25,16 @@ network=/etc/network/interfaces.d/quetzalcoatl-runtime
 socket=/etc/systemd/system/quetzalcoatl-fungi.socket
 unit=/etc/systemd/system/quetzalcoatl-fungi.service
 receipt=/var/lib/vz/.quetzalcoatl-runtime
-if [[ $phase == prepare ]]; then
-if [[ -e $receipt || -e $network || -e $socket || -e $unit ]] || ip link show dev "$bridge" >/dev/null 2>&1; then
-    fail 'Runtime network or relay already exists; inspect retained state. Nothing was overwritten.'
-fi
-if pct config "$vmid" >/dev/null 2>&1 || qm config "$vmid" >/dev/null 2>&1; then
-    fail "VMID $vmid already exists; nothing was overwritten"
-fi
-[[ -z $(ip -4 route show root 172.31.245.0/30) && -z $(ip -4 route show match 172.31.245.0/30 | sed '/^default /d') ]] || fail 'Runtime subnet overlaps a local route'
-work=$(mktemp -d)
-trap 'rm -rf -- "$work"' EXIT
-# PVE needs an absolute filename with its compression suffix.
-ln -s -- "$(realpath -- "$template")" "$work/runtime.tar.gz"
-cat > "$network" <<'EOF'
+ensure_bridge() {
+    if ip link show dev "$bridge" >/dev/null 2>&1; then
+        [[ -f $network ]] || fail 'Runtime bridge has no managed configuration'
+        ip -4 -o addr show dev "$bridge" | awk '$4 == "172.31.245.1/30" { ok=1 } END { exit !ok }' ||
+            fail 'Runtime bridge address changed'
+        return
+    fi
+    [[ -z $(ip -4 route show root 172.31.245.0/30) && -z $(ip -4 route show match 172.31.245.0/30 | sed '/^default /d') ]] ||
+        fail 'Runtime subnet overlaps a local route'
+    cat > "$network" <<'EOF'
 auto vmbrq3
 iface vmbrq3 inet static
     address 172.31.245.1/30
@@ -45,31 +42,47 @@ iface vmbrq3 inet static
     bridge-stp off
     bridge-fd 0
 EOF
-ifup "$bridge"
-# The mapped root must traverse PVE's root-owned staging directories.
-(
-    umask 022
-    pct create "$vmid" "$work/runtime.tar.gz" --arch amd64 --ostype debian --hostname quetzal-runtime \
-        --unprivileged 1 --cores 2 --memory 3072 --swap 0 --rootfs local:16 \
-        --dev0 /dev/kvm,uid=0,gid=0,mode=0660 --dev1 /dev/net/tun,uid=0,gid=0,mode=0660 \
-        --net0 "name=eth0,bridge=$bridge,ip=172.31.245.2/30,type=veth"
-)
-{
+    ifup "$bridge"
+}
+
+write_receipt() {
     printf '%s\n' "$vmid $template_sha $bundle_sha $endpoint"
     pct config "$vmid"
-} > "$receipt"
-printf 'QUETZAL_RUNTIME_PREPARED vmid=%s\n' "$vmid"
-exit 0
+}
+
+if [[ $phase == prepare ]]; then
+    if [[ -e $receipt || -e $receipt.installed || -e $network || -e $socket || -e $unit ]] ||
+       ip link show dev "$bridge" >/dev/null 2>&1; then
+        fail 'Runtime network or relay already exists; inspect retained state. Nothing was overwritten.'
+    fi
+    if pct config "$vmid" >/dev/null 2>&1 || qm config "$vmid" >/dev/null 2>&1; then
+        fail "VMID $vmid already exists; nothing was overwritten"
+    fi
+    ensure_bridge
+    work=$(mktemp -d)
+    trap 'rm -rf -- "$work"' EXIT
+    ln -s -- "$(realpath -- "$template")" "$work/runtime.tar.gz"
+    (
+        # The mapped root must traverse PVE's root-owned staging directories.
+        umask 022
+        pct create "$vmid" "$work/runtime.tar.gz" --arch amd64 --ostype debian --hostname quetzal-runtime \
+            --unprivileged 1 --cores 2 --memory 3072 --swap 0 --rootfs local:16 \
+            --dev0 /dev/kvm,uid=0,gid=0,mode=0660 --dev1 /dev/net/tun,uid=0,gid=0,mode=0660 \
+            --net0 "name=eth0,bridge=$bridge,ip=172.31.245.2/30,type=veth"
+    )
+    write_receipt > "$receipt"
+    printf 'QUETZAL_RUNTIME_PREPARED vmid=%s\n' "$vmid"
+    exit 0
 fi
 
-[[ -s $receipt && -f $network && ! -e $socket && ! -e $unit ]] || fail 'Expected a prepared Runtime with no ingress installed'
-{
-    printf '%s\n' "$vmid $template_sha $bundle_sha $endpoint"
-    pct config "$vmid"
-} | cmp -s "$receipt" - || fail 'Prepared Runtime inputs or PVE container configuration changed'
+[[ -s $receipt ]] || fail 'Expected a prepared Runtime'
+write_receipt | cmp -s "$receipt" - || fail 'Prepared Runtime inputs or PVE container configuration changed'
+ensure_bridge
 if [[ $(pct status "$vmid") != 'status: running' ]]; then
-    systemd-run --quiet --scope -p Delegate=yes pct start "$vmid"
+    # Recreated PVE OCI state also needs traversable LXC staging directories.
+    (umask 022; systemd-run --quiet --scope -p Delegate=yes pct start "$vmid")
 fi
+if [[ ! -f $receipt.installed ]]; then
 pct push "$vmid" "$bundle" /root/quetzal-bundle.tar.gz -perms 0600
 pct exec "$vmid" -- bash -se <<'GUEST'
 set -euo pipefail
@@ -106,12 +119,19 @@ WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
 systemctl enable --now quetzal-fungi.service
-for ((attempt=0; attempt<20; attempt++)); do
-    if [[ -s $profile/daemon.endpoint ]] && /usr/local/bin/gnxbox fungi --fungi-dir "$profile" info version; then exit 0; fi
+GUEST
+touch "$receipt.installed"
+fi
+ready=false
+for ((attempt=0; attempt<30; attempt++)); do
+    if pct exec "$vmid" -- sh -ec 'systemctl is-active --quiet gnxbox-api && systemctl is-active --quiet quetzal-fungi' &&
+       pct exec "$vmid" -- /usr/local/bin/gnxbox fungi --fungi-dir /var/lib/quetzal-fungi info version; then
+        ready=true
+        break
+    fi
     sleep 1
 done
-exit 1
-GUEST
+$ready || fail 'Runtime or Fungi did not become ready'
 cat > "$socket" <<EOF
 [Unit]
 Description=Private TCP ingress to the Quetzal Fungi peer
@@ -137,4 +157,5 @@ NoNewPrivileges=yes
 EOF
 systemctl daemon-reload
 systemctl enable --now quetzalcoatl-fungi.socket
+timeout 4 bash -c 'exec 3<>/dev/tcp/172.31.245.2/19447' || fail 'Fungi TCP endpoint is unavailable'
 printf 'QUETZAL_RUNTIME_READY vmid=%s fungi=%s:19447\n' "$vmid" "$endpoint"
