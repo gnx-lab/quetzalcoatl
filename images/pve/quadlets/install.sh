@@ -22,11 +22,7 @@ done
 for tool in podman systemctl ip nft openssl; do
     command -v "$tool" >/dev/null || fail "Required WSL tool is missing: $tool"
 done
-[[ -c /dev/fuse && -c /dev/net/tun ]] || fail 'WSL needs FUSE and TUN'
-if [[ ! -c /dev/kvm ]]; then
-    modprobe kvm_amd 2>/dev/null || modprobe kvm_intel 2>/dev/null || fail 'WSL cannot load KVM'
-fi
-[[ -c /dev/kvm ]] || fail 'WSL needs KVM'
+bash "$dir/profile.sh" check-devices
 verify() {
     [[ $2 =~ ^[a-f0-9]{64}$ && -f $1 ]] || fail "Missing archive or trusted SHA-256: $1"
     [[ $(sha256sum < "$1" | cut -d ' ' -f1) == "$2" ]] || fail "SHA-256 mismatch: $1"
@@ -73,10 +69,10 @@ install -m 0600 "$compute_env" "$state/compute.env"
 printf '%s %s %s\n' "$vmid" "$template_sha" "$bundle_sha" > "$state/runtime.inputs"
 install -m 0644 "$work/units/"* "$units/"
 install -m 0644 "$dir/Caddyfile" "$etc/"
-install -m 0755 "$dir/"{start-runtime,stop-runtime,verify}.sh "$lib/"
+install -m 0755 "$dir/"{start-runtime,stop-runtime,verify,profile}.sh "$lib/"
 install -m 0644 "$dir/coatl-b3.target" "$dir/coatl-b3-runtime.service" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now coatl-b3.target
+systemctl start coatl-b3.target
 for ((attempt=0; attempt<15; attempt++)); do
     if "$lib/verify.sh" >/dev/null 2>&1; then
         printf '%s\n' COATL_B3_QUADLETS_ACTIVE

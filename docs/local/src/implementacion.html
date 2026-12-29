@@ -61,7 +61,8 @@ docs/local/          Fuentes HTML y exportador</code></pre>
   <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-setup">Así comprobamos la revocación desde Access en Windows</a>.</p>
 </section>
 <section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Comprobar y detener el nodo</h2>
-<p>Dentro de la distro técnica, usa <code>sudo /usr/libexec/quetzalcoatl/b3/verify.sh</code> para comprobar unidades y endpoints. Detén el perfil con <code>sudo systemctl stop coatl-b3.target</code> para conservar sus discos.</p></section>
+<p>Desde el layout, abre PowerShell como administrador y ejecuta <code>.\Install-B3.ps1 -Action Stop</code> para detener el nodo o <code>.\Install-B3.ps1 -Action Start</code> para volver a abrirlo. Si instalaste con <code>-NodeUser</code>, indica esa misma cuenta. Windows conserva la intención de arranque en una tarea exclusiva de la cuenta técnica; al detener el nodo se cierran sus publicaciones y se conservan los discos.</p>
+<p>Dentro de la distro técnica, ejecuta <code>/usr/libexec/quetzalcoatl/b3/verify.sh</code> como root para comprobar unidades y endpoints.</p></section>
 <section class="chapter" id="update" aria-labelledby="update-titulo"><h2 id="update-titulo">Instalaciones nuevas y referencia histórica</h2>
 <p>Usa el instalador B3 para crear un nodo bajo una cuenta nueva. Para consultar el comportamiento de <code>gnx update</code> en 0.0.43, visita la <a href="contribuir.html#guia-legacy">referencia histórica del Core</a>.</p>
 </section>
