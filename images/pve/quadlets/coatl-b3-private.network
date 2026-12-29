@@ -1,0 +1,7 @@
+[Network]
+NetworkName=coatl-b3-private
+Driver=bridge
+Internal=true
+DisableDNS=true
+Subnet=10.231.73.0/29
+Gateway=10.231.73.1

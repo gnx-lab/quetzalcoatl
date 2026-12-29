@@ -1,0 +1,26 @@
+[Unit]
+Description=Quetzalcóatl B3 PVE OCI
+PartOf=coatl-b3.target
+
+[Container]
+Pull=never
+ContainerName=coatl-b3-compute
+HostName=coatl-b3-compute
+Network=coatl-b3-private.network
+IP=10.231.73.2
+# This PVE distribution needs a privileged outer OCI for LXC, FUSE and cgroups.
+# Only the dedicated WSL hosts it; the Runtime LXC remains unprivileged.
+PodmanArgs=--privileged --systemd=always --stop-timeout=45
+AddDevice=/dev/kvm
+AddDevice=/dev/fuse
+Volume=coatl-b3-storage:/var/lib/vz
+Volume=coatl-b3-pmxcfs:/var/lib/pve-cluster
+Volume=/var/lib/quetzalcoatl/b3:/run/coatl-b3:ro
+EnvironmentFile=/var/lib/quetzalcoatl/b3/compute.env
+
+[Service]
+Restart=on-failure
+# The PVE image reports 128 + SIGINT after orderly systemd shutdown.
+SuccessExitStatus=130
+TimeoutStartSec=120
+TimeoutStopSec=75

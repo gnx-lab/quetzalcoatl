@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Generado por build.py; editar las fuentes HTML de src/. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Flujo de cambios y contrato documental.">
+  <title>Contribuir · Quetzalcóatl</title>
+  <link rel="stylesheet" href="brand.css">
+  
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="top">
+    <div class="frame masthead">
+      <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
+      <div class="utilities">
+        <details class="versions">
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
+        </details>
+        <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
+      </div>
+    </div>
+  </header>
+  <div class="frame layout">
+    <aside class="sidebar">
+      <nav aria-label="Capítulos del proyecto">
+        <span class="eyebrow">PROYECTO / 360°</span>
+        <a href="index.html"><span>01</span>Visión general</a>
+<a href="capacidades.html"><span>02</span>Capacidades</a>
+<a href="arquitectura.html"><span>03</span>Arquitectura</a>
+<a href="validacion.html"><span>04</span>Validación</a>
+<a href="implementacion.html"><span>05</span>Implementación</a>
+<a href="contribuir.html" aria-current="page"><span>06</span>Contribuir</a>
+      </nav>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="page-title"><p class="eyebrow">06 / MANTENIMIENTO</p><h1>Contribuir</h1><p class="lead">Registra qué cambia, qué se conserva y cómo se comprobó. El HTML es la fuente de verdad del producto.</p></header>
+<section class="chapter" id="fuentes"><h2>Árbol de fuentes</h2>
+  <p>El árbol versionado contiene solo configuración, scripts de shell, Python, Rust, Go, HTML y CSS. No incluye Markdown, JavaScript independiente, capturas ni binarios; los artefactos de entrega se generan aparte.</p>
+  <p>Edita <code>docs/local/src/*.html</code> y regenera con <code>python docs/local/build.py</code>. No edites la salida a mano. <code>python docs/local/build.py --check --export RUTA_NUEVA</code> comprueba los enlaces locales, el catálogo y la vigencia de las páginas antes de exportarlas. Abre <code>docs/local/index.html</code> en escritorio y móvil. Pages valida el PR y publica desde <code>main</code>.</p>
+  <p>El estado, los bloqueos y sus criterios de cierre se mantienen en <a href="capacidades.html">Capacidades</a> y <a href="validacion.html">Validación</a>. No se duplican en otro formato.</p>
+</section>
+<section class="chapter" id="ramas"><h2>Ramas y revisión</h2>
+  <p><code>main</code> es la única rama activa permanente. <code>legacy</code> y los tags <code>archive/pre-docs/*</code> preservan el código histórico, no son releases. Los PR históricos #4 y #5 no se fusionan contra el árbol documental.</p>
+  <p>Usa un objetivo por PR; nombres en minúsculas con guiones y prefijo <code>docs/</code>, <code>feat/</code>, <code>fix/</code>, <code>refactor/</code>, <code>perf/</code>, <code>test/</code>, <code>ci/</code> o <code>chore/</code>. Para preparar y aceptar un candidato usa <code>release/</code> con la versión completa sin <code>v</code>, desde su rama de construcción; para el resto parte de <code>origin/main</code>. Integra con squash. No fuerces ramas protegidas ni borres ramas con trabajo sin respaldo y decisión explícita.</p>
+  <p>En commits de mantenimiento de Hector, usa <code>Hector &lt;hector@email.gnx&gt;</code> como autor. No se considera firma ni evidencia de autenticidad del instalador.</p>
+  <p>Haz commits pequeños por frontera: contrato heredado, ajuste de implementación o evidencia del candidato. Incluye el HTML generado en el mismo commit que cambia su fuente.</p>
+</section>
+<section class="chapter" id="guia-legacy" aria-labelledby="legacy-titulo">
+  <h2 id="legacy-titulo">Legacy 0.0.43: qué conservar al revisar el Core</h2>
+  <p>El Core no era un catálogo de aplicaciones. Era el plano de control Windows que verificaba, poseía y operaba un entorno Linux dedicado. <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/architecture.md">Arquitectura original en la revisión fijada</a>.</p>
+  <ul>
+    <li><strong>Autoridad:</strong> CLI elevada → pipe local tipado → servicio SCM como LocalSystem. La CLI comprueba la identidad del servidor; el servicio autoriza el token efectivo del cliente. Linux se ejecuta con SID, token y perfil de la cuenta técnica, no con el perfil del operador. Rastrear <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/apps/gnx/src/windows/pipe.rs">pipe</a> e <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/apps/gnx/src/windows/identity.rs">identidad</a> antes de tocar control o propiedad.</li>
+    <li><strong>Preparación y lifecycle:</strong> comprobar el paquete, importar la raíz bajo la cuenta dedicada y registrar GUID/ruta; aplicar el payload aparte. SCM recupera el servicio, systemd los Quadlets y PVE los guests. <code>applied-version</code> no es salud y <code>status</code> no inicia WSL. <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/apps/gnx/src/windows/bootstrap.rs">Bootstrap</a> y <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/docs/lifecycle.md">lifecycle</a>.</li>
+    <li><strong>Ingreso:</strong> el forward de Windows transportaba TCP; Caddy terminaba TLS y verificaba nombre y CA del backend. Publicar un origen no concedía autoridad SCM ni autorizaba otros servicios. Al cambiar Tailscale por Access/Fungi, revisar tanto el ingreso como la revocación de conexiones y no confundir el SDK con el transporte. <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/config/gateway/Caddyfile">Caddyfile original</a>.</li>
+    <li><strong>Propiedad y recuperación:</strong> comprobar identidad, exclusión, recibo y estado antes de tocar recursos. Actualizar conserva datos; desinstalar no purga la WSL; recrear es una operación distinta. No repetir a ciegas tras un timeout. <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/docs/updates.md">Actualización</a> y <a href="https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/docs/uninstall.md">retirada</a>.</li>
+  </ul>
+  <p>Para cada cambio que consulte Legacy: anotar la frontera que se conserva, lo que se reemplaza o se descarta y la evidencia del candidato. Los stacks heredados y el entorno histórico son referencias, no entregables.</p>
+</section>
+<section class="chapter" id="evidencia"><h2>Evidencia de un cambio</h2>
+  <ol><li>Identificar recurso, dueño y frontera real: origen, autorización, operación, estado y fallo.</li><li>Vincular el resultado a revisión, artefacto y entorno observado; una captura o maqueta no valida el runtime.</li><li>Revisar la navegación y los estados en escritorio y móvil. No publicar credenciales, datos de instancias ni enlaces a evidencia privada.</li></ol>
+  <p>Lee la <a href="https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/docs/auditoria.md">auditoría de 0.0.43 archivada en su revisión exacta</a> como antecedente de diseño, no como prueba del candidato. El catálogo HTML distingue qué piezas son históricas y cuáles se están aceptando.</p>
+</section>
+
+      <footer><span>QUETZALCÓATL / DISEÑO Y EVIDENCIA</span><a href="#main">Volver al inicio ↑</a></footer>
+    </main>
+  </div>
+</body>
+</html>

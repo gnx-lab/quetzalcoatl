@@ -1,0 +1,151 @@
+<header class="page-title"><p class="eyebrow">04 / ENTREGA Y VALIDACIÓN</p><h1>Primeros pasos</h1><p class="lead">Empieza por la documentación navegable. Después prepara el anfitrión y revisa la evidencia que acompaña cada fase de la beta.</p></header>
+<section id="primeros-pasos" class="chapter" aria-labelledby="empezar">
+  <h2 id="empezar">De la guía al nodo</h2>
+  <div class="tiles">
+    <article><p class="eyebrow">01 / REVISAR</p><h3>Documentación lista para recorrer</h3><p>Consulta el catálogo, la arquitectura y los pasos de instalación. El selector cambia entre el MVP y el borrador beta.</p><a href="#evidencia">Ver capturas y evidencia →</a></article>
+    <article><p class="eyebrow">02 / PREPARAR</p><h3>Windows 11 x64 y WSL2</h3><p>El EXE de preflight comprueba plataforma e hipervisor y reporta la versión de WSL. La verificación es de solo lectura.</p><a href="implementacion.html#preflight">Ver el preflight →</a></article>
+    <article><p class="eyebrow">03 / INSTALAR LA BETA</p><h3>Validar el instalable y arrancar</h3><p>En preparación. Al publicar la beta, verifica el manifiesto y la firma del paquete, instala desde el layout local y comprueba el nodo con <code>gnx status</code> y <code>gnx start</code>.</p><a href="#b5">Consultar la puerta de publicación →</a></article>
+  </div>
+</section>
+<section id="entrega" class="chapter" aria-labelledby="offline"><h2 id="offline">Qué significa instalar offline</h2><div class="tiles">
+  <article><span class="eyebrow">PREPARAR</span><h3>Windows 11 x64</h3><p>Virtualización y WSL2 preaprovisionadas por separado. El setup debe indicar un prerrequisito ausente sin descargarlo ni cambiar el host.</p></article>
+  <article><span class="eyebrow">VERIFICAR</span><h3>Un paquete completo</h3><p>Setup y sidecars locales si aplican, firma y manifiesto; dos raíces Debian 13, imágenes OCI fijadas, Runtime y su plantilla. No instalar desde un tag mutable.</p></article>
+  <article><span class="eyebrow">APLICAR</span><h3>Sin abrir internet</h3><p>Probar con salida externa bloqueada antes de instalar, no con cachés llenas de una ejecución previa. APT, pulls y ACME no forman parte del arranque.</p></article>
+</div></section>
+<section id="construccion" class="chapter" aria-labelledby="cortes">
+  <p class="eyebrow">CONSTRUCCIÓN / 0.2.0-BETA.1</p>
+  <h2 id="cortes">Un incremento que se pueda usar</h2>
+  <ol class="gates">
+    <li><span>C1</span><div><h3>Windows y WSL2 Trixie</h3><p>MSI/Burn, pipe local y raíz dedicada. Si WSL2 no está disponible, el instalador falla antes de crear la cuenta, el servicio o la distro; no descarga ni reinicia automáticamente.</p><a href="capacidades.html#win-01">Ver el contrato de instalación →</a></div></li>
+    <li><span>C2</span><div><h3>PVE-1 OCI; PVE-2 en LXC</h3><p>Un OCI en WSL basta para el corte actual. El segundo nodo requiere un LXC dedicado antes de probar la unión o el quorum.</p><a href="implementacion.html#pve-oci">Ver cómo se separan los nodos →</a></div></li>
+    <li><span>C3</span><div><h3>Servicios base en WSL</h3><p>Quadlets de Proxmox, Caddy para HTTPS y Quetzal Access/Fungi. El Runtime se acepta por separado en su LXC.</p><a href="implementacion.html#quadlets-wsl">Ver el alcance de WSL y del cliente →</a></div></li>
+    <li><span>C4</span><div><h3>Continuidad, paquete y release</h3><p>Reinstalación y conservación de datos con candidatos de esta serie. Publicar como Latest solo el instalable exacto que pasó aceptación; no probar ni migrar 0.0.43 para arrancar.</p><a href="#b5">Ver la puerta de publicación →</a></div></li>
+  </ol>
+</section>
+<section class="chapter" aria-labelledby="gates"><p class="eyebrow">GATES / B0–B5</p><h2 id="gates">Evidencia necesaria</h2><ol class="gates">
+  <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
+  <li id="b1"><span>B1</span><div><h3>Artefactos finales</h3><p>Fijar los insumos, extraer Burn y contrastar el MSI, verificar archivos OCI y documentar tamaño y espacio máximo.</p><small>Pendiente en este corte</small></div></li>
+  <li id="b2"><span>B2</span><div><h3>Nodo offline nuevo</h3><p>Setup exacto sin Internet: identidad y pipe, arranque, HTTPS, rechazo sin permisos y diagnóstico ante colisión local o payload inválido.</p><p>En laboratorio se comprobaron dos registros WSL distintos por perfil aunque compartan nombre. En un perfil host limpio, la distro del nodo no debe aparecer en <code>wsl --list --verbose</code>; sí debe aparecer bajo la cuenta técnica. Falta comprobar el selector de sesión visualmente y repetir el recorrido con el candidato exacto.</p><a href="implementacion.html#registro-wsl">Distinguir el registro técnico de las copias de laboratorio →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Quetzal en el LXC real</h3><p>Aceptación funcional del candidato instalado: revocación selectiva y salida temporal verificadas bajo la identidad técnica.</p><a href="#b3-setup">Ver evidencia y límites de entrega →</a></div></li>
+  <li id="b4"><span>B4</span><div><h3>Ciclo de mantenimiento</h3><p>Probar reboot, intención de parada, reinstalación y actualización que preserven SID, GUID, VMID, CA y datos, más una restauración de estado sintético.</p><small>Pendiente en este corte</small></div></li>
+  <li id="b5"><span>B5</span><div><h3>Primera publicación beta</h3><p>Preparar un candidato privado y promover a Latest solo los bytes aceptados. Usar SemVer beta en nombre/tag y release regular en GitHub; no sustituir activos ya publicados.</p><small>No hay instalador beta de Quetzalcóatl disponible aquí</small></div></li>
+</ol></section>
+<section id="b0-evidencia" class="chapter" aria-labelledby="b0-evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / LABORATORIO · 23 DIC 2026</p>
+  <h2 id="b0-evidencia-titulo">Un escritorio en el LXC no privilegiado</h2>
+  <p>Windows 11 build 26300.10251, WSL 2.7.14, kernel <code>6.18.33.2-microsoft-standard-WSL2</code>. PVE 9.2.21 (OCI <code>sha256:3da7e2c7056c6fd80a5995e3486698c0a7c2563a09e3f7d3996e0f3027d7d28e</code>), plantilla oficial Debian 13 amd64 13.6-1 y Runtime Quetzal 0.1.0-beta.7 comprobados contra sus sumas antes de instalar. Se usó una WSL de laboratorio, no la del perfil técnico del candidato.</p>
+  <ul>
+    <li><strong>Frontera PVE:</strong> QMP informó KVM <code>enabled: true</code> y <code>present: true</code>. El OCI de prueba arrancó systemd, con red desconectada y PID privado, sin <code>--privileged</code>. Se probaron <code>SYS_ADMIN</code>, <code>MKNOD</code>, <code>NET_ADMIN</code> y <code>SYS_PTRACE</code> en el OCI exterior, con KVM, FUSE y TUN explícitos. Sin <code>MKNOD</code> falló la creación del dispositivo; antes de añadir <code>SYS_PTRACE</code> falló la lectura de <code>proc/cpuinfo</code> en LXCFS. No es una política de permisos aprobada para el instalador.</li>
+    <li><strong>Dentro del guest:</strong> <code>unprivileged: 1</code>, UID 0 mapeado a 100000. La sonda ejecutó HLT mediante KVM; se creó una interfaz TAP, se instaló una regla nftables y una escritura a disco pasó <code>fsync</code> y lectura de retorno.</li>
+    <li><strong>Escritorio:</strong> Firecracker emitió <code>FC_BROWSER_READY</code> para una sesión Chromium. CDP devolvió Chrome 156 y un target de página. El servicio de noVNC de la microVM devolvió HTTP 200; la misma ruta por el puente loopback del LXC agotó el tiempo de espera. No se verificaron conexión VNC por el panel ni dos escritorios.</li>
+  </ul>
+  <p><strong>Alcance:</strong> B0 verifica la viabilidad de la topología de laboratorio, no la aceptación del instalador offline (<a href="#b2">B2</a>) ni el stack de dos sesiones (<a href="#b3">B3</a>).</p>
+</section>
+<section id="b3-evidencia" class="chapter" aria-labelledby="b3-evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 PARCIAL · LABORATORIO</p>
+  <h2 id="b3-evidencia-titulo">Dos escritorios por el panel del Runtime</h2>
+  <ul>
+    <li><strong>Puente TCP directo:</strong> el puerto de noVNC escuchaba en <code>127.0.0.1:6080</code>; nftables y la lista del puente solo permitían <code>192.168.0.0/16</code>. El timeout de loopback era un rechazo por configuración, no una caída del servidor noVNC de la microVM. No se amplió la lista ni se publicó ese puerto.</li>
+    <li><strong>Ruta del panel:</strong> <code>/sessions/{name}/viewer/ws</code> usa su propia autorización de sesión y conecta al <code>/websockify</code> de la microVM, sin usar el puerto TCP directo de loopback. Dos sesiones simultáneas negociaron el WebSocket y autenticaron RFB con contraseñas diferentes; ambas entregaron un framebuffer de 1440 × 900. Se rechazaron el origen ajeno, la cookie cruzada y la contraseña del otro escritorio.</li>
+    <li><strong>Restauración:</strong> un snapshot del segundo escritorio restauró Chromium y mantuvo su contraseña. Cambió su PID y se invalidó el permiso anterior del visor; el primer escritorio conservó PID y permiso. Esto prueba la restauración local y la revocación de ese permiso, no la retirada de una publicación Access.</li>
+  </ul>
+  <p><strong>Respaldo fuera del VHD:</strong> se exportaron memoria, estado y disco del snapshot a un archivo en Windows, se comprobó su SHA-256 y se reimportó como otro snapshot sin borrar el original. Chromium volvió a responder tras restaurarlo y el otro escritorio mantuvo su PID. El archivo estaba fuera del VHD, pero en el mismo equipo; no es prueba de recuperación ante pérdida del host.</p>
+</section>
+<section id="b3-access-caddy" class="chapter" aria-labelledby="b3-access-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · INGRESO PRIVADO</p>
+  <h2 id="b3-access-titulo">Access → Caddy → Runtime</h2>
+  <p>Quetzal 0.1.0-beta.7, Fungi 0.8.1 y Caddy 2.10.2. Dos identidades Fungi en el mismo LXC de laboratorio, con QUIC directo por loopback y sin relay externo. Las dos publicaciones apuntaron a listeners TLS separados de Caddy; el salto Caddy → Runtime fue HTTP por loopback. No fue una prueba de los Quadlets en WSL ni de un cliente Windows remoto.</p>
+  <ul>
+    <li><strong>Ingreso verificado:</strong> el cliente rechazó la apertura antes de confiar en el par. Con confianza, el túnel entregó TLS: se rechazó la CA desconocida y funcionó con la CA de laboratorio. Caddy encaminó solo el visor de su sesión y el recurso noVNC; bloqueó el panel administrativo, la API, MCP, CDP, la emisión del permiso y el otro visor. Con un permiso emitido por el plano local, ambos WebSockets devolvieron <code>101</code> y el saludo RFB de sus sesiones.</li>
+    <li><strong>Orden de Caddy:</strong> un <code>respond 404</code> sin aislar se ejecutó antes que <code>reverse_proxy</code>, incluso para el visor autorizado. Dos bloques <code>handle</code> mutuamente excluyentes separaron la lista permitida del rechazo por defecto.</li>
+    <li><strong>Límite de <code>fungi service stop</code>:</strong> denegó un nuevo TLS en la publicación retirada, pero el WebSocket existente siguió respondiendo <code>pong</code>. El otro visor también siguió respondiendo. El <a href="#b3-revocacion">corte selectivo posterior</a> se probó sobre Caddy sin usar Fungi.</li>
+    <li><strong>Bloqueante de permisos:</strong> <code>device trust</code> de Fungi 0.8.1 concede gestión de servicios y acceso a rutas permitidas, según su confirmación. Dos puertos y una lista HTTP no reducen esa autoridad del par. No aceptar ese perfil como «solo visor» sin un mecanismo con permisos acotados comprobados.</li>
+  </ul>
+  <p><strong>Alcance de esta prueba:</strong> se usaron pares del mismo LXC y una emisión local. El <a href="#b3-windows">piloto remoto posterior</a> valida Windows, no el despliegue empaquetado de los Quadlets ni la entrega de invitaciones del producto.</p>
+</section>
+<section id="b3-revocacion" class="chapter" aria-labelledby="b3-revocacion-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · CORTE SELECTIVO</p>
+  <h2 id="b3-revocacion-titulo">Revocar un visor no apaga un escritorio</h2>
+  <p>Con un solo Caddy en el LXC se abrió cada visor por un punto de entrada independiente en loopback. Cada publicación tenía su par de unidades systemd: <code>.socket</code> para la escucha y <code>.service</code> con <code>systemd-socket-proxyd</code> para las conexiones, como usuario sin privilegios y sin credenciales del Runtime. No se concedió confianza Fungi en esta prueba.</p>
+  <div class="tiles">
+    <article><h3>Visor A: desconectado</h3><p>Al detener juntos su socket y su worker, el WebSocket abierto se cerró y tres reconexiones fueron rechazadas. Detener solo el socket no bastó: el worker conservaba el descriptor de escucha.</p></article>
+    <article><h3>Visor B: intacto</h3><p>Su WebSocket existente y uno nuevo respondieron. Caddy no se reinició y las dos microVM conservaron sus PID.</p></article>
+  </div>
+  <p><strong>Integración local comprobada:</strong> <code>images/wsl/revoke-viewer.sh</code> recibe el perfil local de publicación y el ID inmutable del recibo. Detiene el par systemd y retira el servicio mediante el daemon local de Fungi, sin conceder confianza. En el mismo recorrido A quedó <code>stopped</code>, su conexión se cerró y tres reconexiones fallaron; B siguió <code>running</code> y contestó en su WebSocket existente y en uno nuevo. Los visores de esta prueba entraron por HTTPS local, no por un cliente Access remoto.</p>
+  <p>También se comprobó que un ID ajeno al espacio de nombres se rechaza, y que si no existen las unidades de una publicación, igual se retira de Fungi pero el comando no confirma el cierre. Un cliente Access sin confianza fue rechazado.</p>
+  <p><strong>Seguimiento:</strong> GNX Lab mantiene la decisión de producto y la aceptación de B3 remoto. Este HTML conserva la evidencia del laboratorio. <a href="https://github.com/mayas-alas/quetzal/issues/17">Quetzal #17</a> conserva el defecto upstream y sus pruebas de regresión; no decide la aceptación de GNX Lab.</p>
+  <details class="callout">
+    <summary>Qué falta para convertir la prueba en una función del producto</summary>
+    <ol>
+      <li>El plano de control autorizado marca como revocada la publicación concreta y deja de emitir permisos para ella. Conserva el dueño, sesión e identificador de la publicación en el recibo; no autoriza por puerto o nombre de sesión.</li>
+      <li>Invoca el comando local solo para una publicación propia registrada. Informa «revocado» si se completan tanto el corte como la retirada; si falla una operación, informa «cierre no confirmado». El comando no reemplaza la comprobación de propiedad del plano de control ni se expone al cliente remoto.</li>
+      <li>Una publicación nueva recibe un permiso nuevo, breve y limitado al visor, sin token administrativo en el cliente. No reabre un punto de entrada revocado con la autorización anterior. La prueba no implementó ni verificó esa invalidación en el Runtime.</li>
+    </ol>
+    <p><strong>Condición de entrega:</strong> llevar el permiso probado al candidato empaquetado, preservar la denegación de gestión y repetir el corte con el flujo real de invitación, sin entregar credenciales del Runtime al invitado.</p>
+  </details>
+  <p><a href="implementacion.html#control-del-visor">Qué verá y podrá hacer el operador →</a></p>
+</section>
+<section id="b3-windows" class="chapter" aria-labelledby="b3-windows-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · PILOTO REMOTO VERIFICADO</p>
+  <h2 id="b3-windows-titulo">Windows: el permiso habilita un visor, no la gestión del nodo</h2>
+  <p>Access de Quetzal <code>0.1.0-beta.7</code> ejecutado en Windows con un daemon Fungi <code>0.8.1</code> modificado; Fungi del lado servidor en el LXC, Caddy <code>2.10.2</code> y dos microVM Firecracker reales. El puente del laboratorio solo transportó la conexión; la autorización la hizo Fungi. El invitado nunca se añadió a <code>trusted_devices</code>.</p>
+  <ul>
+    <li>Sin concesión, Access rechazó abrir el visor. Con A, solo listó y abrió A; rechazó B incluso por nombre conocido y también la consulta remota de logs. Caddy no expuso API, MCP, CDP ni la ruta de emisión; Runtime rechazó una cookie de otra sesión y un origen WebSocket ajeno.</li>
+    <li>Con dos permisos del mismo par, retirar A cortó su WebSocket y rechazó una apertura concurrente y nuevas conexiones. B respondió en el WebSocket existente y en uno nuevo. Los PID de ambas microVM se conservaron.</li>
+    <li>El vencimiento de la concesión de transporte cerró el flujo de B y negó su reconexión. Una publicación de nueva generación volvió a abrir el escritorio de A sin reactivar la anterior.</li>
+    <li>En una comprobación separada contra Runtime, la cookie HTTP del visor funcionó al emitirse (<code>200</code>) y se rechazó al reenviarla 301 s después (<code>401</code>). Esto no mide la política de salida de la microVM.</li>
+  </ul>
+  <p><strong>Límite de este piloto histórico:</strong> el permiso se cargó en un archivo local de administración y la cookie se emitió localmente, sin entregar el bearer a Access. El <a href="#b3-fork">candidato posterior</a> integra la invitación. La política de salida de 300 s no se deduce del vencimiento del permiso de visor.</p>
+  <p><a href="https://github.com/gnx-lab/quetzal/issues/2">GNX Lab: empaquetado y entrega del permiso →</a></p>
+</section>
+<section id="b3-fork" class="chapter" aria-labelledby="b3-fork-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · PILOTO CON PAQUETES DEL FORK</p>
+  <h2 id="b3-fork-titulo">Windows y Linux con el binario propio</h2>
+  <p>Quetzal fija el binario publicado de <a href="https://github.com/gnx-lab/gnx-hybrid/releases/tag/v0.8.2-rc.2">GNX Hybrid <code>v0.8.2-rc.2</code></a> y no recompila un parche externo. El cliente Windows consume la invitación y el LXC publica el visor; Caddy mantiene el panel de administración fuera de la invitación. macOS está fuera del alcance de B3 y del fork en este corte.</p>
+  <p>El ZIP Windows y el paquete Linux x86-64 de Quetzal <code>0.1.0-beta.8</code> se construyeron y verificaron localmente. Con perfiles nuevos, Windows alcanzó el LXC de laboratorio a través de un puente TCP de loopback separado. Con solo permiso A no descubrió B ni pudo consultar logs; el visor no expuso <code>/sessions</code>. Revocar A cerró su WebSocket y negó reutilizar la invitación. B respondió en un WebSocket existente y en uno nuevo; los dos PID Firecracker no cambiaron.</p>
+  <p><strong>Límite:</strong> este primer piloto usó el LXC histórico. La prueba siguiente repitió la invitación sobre un <a href="#b3-pve-lxc">LXC nuevo de PVE OCI</a>. Los paquetes verificados no son una release publicada.</p>
+</section>
+<section id="b3-pve-lxc" class="chapter" aria-labelledby="b3-pve-lxc-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · PROVISIONAMIENTO EN PVE OCI</p>
+  <h2 id="b3-pve-lxc-titulo">LXC nuevo y ruta privada, verificados en laboratorio</h2>
+  <p>Un PVE OCI de prueba independiente del PVE histórico creó un LXC Trixie no privilegiado y arrancó dos escritorios Chromium nuevos con el paquete verificado de Quetzal. Se comprobó Fungi <code>0.8.2-rc.2</code> en el LXC, la API de Runtime en loopback y la ausencia de puertos Podman publicados para ese PVE.</p>
+  <p>Access Windows entró a través de un puente temporal de loopback en WSL, del socket TCP privado de PVE y del Fungi del LXC. Con solo A no descubrió B. Se verificó el saludo RFB de cada visor; revocar A cerró su WebSocket y negó reutilizar la invitación; B mantuvo un WebSocket y abrió otro. Los dos procesos Firecracker conservaron sus PID.</p>
+  <p><strong>Correcciones observadas:</strong> la extracción de PVE necesitó permisos de travesía para el UID mapeado, la imagen Chromium expandida excedió el <code>/tmp</code> en memoria y el Runtime no necesitaba esperar a networkd en una interfaz configurada por PVE con ifupdown. Se conservó el LXC no privilegiado y no se elevó su límite de memoria para instalar.</p>
+  <p><strong>No equivale a B3 instalado:</strong> se ensayó la receta <a href="implementacion.html#ruta-runtime">por fases</a> con una imagen PVE externa fijada por digest, no con la OCI propia ni desde Setup. El puente de prueba no acredita el Quadlet de Access, una red externa ni la salida de 300 s: la interfaz del LXC no tiene puerta de enlace en este ensayo.</p>
+</section>
+<section id="b3-quadlets" class="chapter" aria-labelledby="b3-quadlets-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · QUADLETS EN WSL DE LABORATORIO</p>
+  <h2 id="b3-quadlets-titulo">PVE, Caddy y Access bajo un solo target</h2>
+  <p>Podman generó y arrancó las tres unidades desde el perfil de Quetzalcóatl. El verificador obtuvo HTTP 200 a través de Caddy con TLS validado y comprobó el listener local de Access y la ausencia de puertos publicados directamente por PVE.</p>
+  <p>Detener y volver a arrancar el target cerró los dos listeners y recreó el OCI conservando VMID, volumen del LXC, identidad Fungi y CA del PVE. Se reconstruyó el rootfs WSL con las dependencias del perfil; ese tarball de verificación no sustituye el insumo fijado del instalador.</p>
+  <p>Esta prueba de ciclo verifica la plataforma y sus endpoints. No repite la revocación de dos visores del <a href="#b3-pve-lxc">piloto de LXC</a> ni ejecuta Setup bajo la identidad técnica.</p>
+</section>
+<section id="b3-setup" class="chapter" aria-labelledby="b3-setup-titulo">
+  <p class="eyebrow">EVIDENCIA / B3 · SETUP BAJO CUENTA TÉCNICA</p>
+  <h2 id="b3-setup-titulo">Setup importó WSL y arrancó el perfil empaquetado</h2>
+  <p>El layout Windows x64 verificó ambos SHA-256 y rechazó un payload alterado antes de importar. En una cuenta técnica nueva de prueba, emitió <code>SETUP_B3_INSTALLED</code> y <code>NODE_B3_OK</code> después de importar la OCI propia y de pasar el verificador del perfil. El payload B3 probado tiene SHA-256 <code>d1d9d8b7c1a3b63812a999a520102c536a9a5e48231fe6c65031e270795529ed</code>.</p>
+  <p>El registro del usuario host no adoptó el VHD técnico y el aprovisionador escribió la configuración de ocultación del selector. No se borró la distro de laboratorio del host; se detuvo su perfil anterior porque su relay WSL ocupaba el puerto de Access. Se comprobó que el relay de Windows en el puerto de prueba pertenecía a la nueva cuenta técnica.</p>
+  <ul>
+    <li><strong>Visores:</strong> Access Windows usó el Quadlet instalado, sin puente de prueba ni <code>device trust</code>. Con permiso para A solo descubrió A. Ambos visores completaron el saludo RFB; revocar A cortó su WebSocket y rechazó reutilizar la invitación. B respondió por el WebSocket existente y abrió otro, sin cambios en los dos PID Firecracker.</li>
+    <li><strong>Salida:</strong> desde dos Chromium reales, un origen HTTP controlado recibió la primera solicitud aprobada de A y una nueva dentro de la ventana. B pidió permiso propio y no tocó el origen. A los <strong>301,10 s</strong>, una petición nueva de A volvió a pedir aprobación sin alcanzar el origen. No cambió la lista persistente. Se midieron conexiones nuevas, no el corte de un túnel abierto ni el acceso a Internet.</li>
+  </ul>
+  <p><strong>B3 funcional instalado: aprobado para el candidato probado.</strong> El layout no es un MSI/Burn firmado ni una release de Quetzal. La comprobación visual del selector y las pruebas de publicación y mantenimiento siguen separadas.</p>
+</section>
+<section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
+  <p class="eyebrow">ENTREGA / QUÉ FALTA PARA MAIN</p>
+  <h2 id="b3-main-titulo">Integrar en main sin confundirlo con publicar la beta</h2>
+  <ol>
+    <li><strong>Quetzal:</strong> integrar su rama de GNX Hybrid en su propio <code>main</code> y fijar el paquete de Quetzal que consumirá Setup. La prerelease de GNX Hybrid no es una release de Quetzal; un bundle de laboratorio tampoco.</li>
+    <li><strong>Quetzalcóatl:</strong> revisar el <a href="https://github.com/gnx-lab/quetzalcoatl/pull/2">PR de release</a> contra <code>main</code>. Pages publica un solo catálogo revisado; <code>/beta/</code> conserva enlaces anteriores y el selector lleva al corte archivado. El preflight de Windows y el chequeo de Pages no acreditan el arranque instalado.</li>
+    <li><strong>Antes de publicar:</strong> aceptar el instalable firmado en un host limpio sin Internet, comprobar visualmente el selector y ejecutar los controles de mantenimiento. La <a href="#b3-setup">aceptación funcional B3</a> no certifica esos pasos ni el instalable final.</li>
+  </ol>
+  <p>Revisar e integrar el candidato funcional en <code>main</code> no publica la beta. El segundo nodo PVE y macOS no son requisitos de B3.</p>
+</section>
+<section id="evidencia" class="chapter" aria-labelledby="evidencia-titulo">
+  <p class="eyebrow">EVIDENCIA / REL-03</p><h2 id="evidencia-titulo">Documentación verificada</h2>
+  <p class="lead">Las capturas son del corte documental anterior en Chromium. Sirven como referencia visual del recorrido, no como prueba del instalador, del runtime ni de la interfaz actual.</p>
+  <ul>
+    <li><a href="https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/docs/local/evidencia-desktop.webp">Captura archivada · portada de escritorio</a></li>
+    <li><a href="https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/docs/local/evidencia-mobile.webp">Captura archivada · filtro del catálogo en móvil</a></li>
+  </ul>
+</section>

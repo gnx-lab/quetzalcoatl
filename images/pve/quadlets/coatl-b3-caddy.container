@@ -1,0 +1,22 @@
+[Unit]
+Description=Quetzalcóatl B3 administrative HTTPS
+PartOf=coatl-b3.target
+Requires=coatl-b3-runtime.service
+After=coatl-b3-runtime.service
+
+[Container]
+Pull=never
+ContainerName=coatl-b3-caddy
+Network=host
+ReadOnly=true
+DropCapability=ALL
+# The packaged Caddy binary has cap_net_bind_service marked effective.
+AddCapability=NET_BIND_SERVICE
+NoNewPrivileges=true
+Volume=/etc/quetzalcoatl/b3/Caddyfile:/etc/caddy/Caddyfile:ro
+Volume=/var/lib/quetzalcoatl/b3/pve-ca.pem:/etc/caddy/pve-ca.pem:ro
+Volume=coatl-b3-caddy-data:/data
+Volume=coatl-b3-caddy-config:/config
+
+[Service]
+Restart=on-failure

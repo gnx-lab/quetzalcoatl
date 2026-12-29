@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generado por build.py; editar las plantillas de src/ y el registro Markdown. -->
+<!-- Generado por build.py; editar las fuentes HTML de src/. -->
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -8,20 +8,20 @@
   <meta name="description" content="Qué hace Quetzalcóatl y cuál es el alcance del nodo privado.">
   <title>Visión general · Quetzalcóatl</title>
   <link rel="stylesheet" href="brand.css">
-  <script src="site.js" defer></script>
+  
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="top">
     <div class="frame masthead">
-      <a class="wordmark" href="index.html"><img class="mark" src="logo.webp" alt="" width="40" height="40"><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
+      <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
-          <summary><span class="version-prefix">Versión documental · </span>MVP lean · main</summary>
-          <nav aria-label="Versiones documentales"><a href="index.html" aria-current="true">MVP lean · main</a>
-<a href="https://gnx-lab.github.io/quetzalcoatl/beta/">0.2.0-beta.1 · borrador</a></nav>
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
         </details>
-        <button type="button" id="theme" aria-pressed="false" hidden>Tema oscuro</button>
+        <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
     </div>
   </header>
@@ -33,6 +33,8 @@
 <a href="capacidades.html"><span>02</span>Capacidades</a>
 <a href="arquitectura.html"><span>03</span>Arquitectura</a>
 <a href="validacion.html"><span>04</span>Validación</a>
+<a href="implementacion.html"><span>05</span>Implementación</a>
+<a href="contribuir.html"><span>06</span>Contribuir</a>
       </nav>
     </aside>
     <main id="main" tabindex="-1">
@@ -46,10 +48,10 @@
   </div>
   <figure class="signal">
     <figcaption><span>NODO / 01</span><span>TOPOLOGÍA OBJETIVO</span></figcaption>
-    <img class="hero-art" src="logo.webp" alt="Símbolo de Quetzalcóatl: dragón circular en azul y cian" width="586" height="586" fetchpriority="high">
+    <div class="hero-art" aria-hidden="true">Q</div>
     <ol class="rail">
       <li><span>01</span><div><strong>Windows</strong><small>Instalador y control administrativo</small></div></li>
-      <li><span>02</span><div><strong>WSL2 Debian 13</strong><small>Caddy, certificados y Quadlets</small></div></li>
+      <li><span>02</span><div><strong>WSL2 Debian 13</strong><small>Quadlets: Proxmox, Caddy y Quetzal Access</small></div></li>
       <li><span>03</span><div><strong>Proxmox → LXC</strong><small>Imagen propia y guest no privilegiado</small></div></li>
       <li><span>04</span><div><strong>Quetzal</strong><small>KVM · Runtime · Access</small></div></li>
     </ol>
@@ -69,12 +71,12 @@
   <p class="eyebrow">03 / ELIGE UN RECORRIDO</p>
   <h2 id="recorridos">Del propósito a la prueba.</h2>
   <div class="tiles">
-    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a></article>
+    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a> · <a href="implementacion.html#comandos">Comandos locales</a></article>
     <article><span class="eyebrow">INTEGRADOR</span><h3>Entender cada capa</h3><p>Qué datos cruzan la frontera, quién hace cada operación y qué se debe rechazar.</p><a href="arquitectura.html#capas">Recorrer la arquitectura →</a></article>
-    <article><span class="eyebrow">REVISOR</span><h3>Reducir sin perder capacidades</h3><p>Inventario del corte 0.0.43, dependencias de Quetzal y estado de cada decisión.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
+    <article><span class="eyebrow">REVISOR</span><h3>Seguir el alcance de la beta</h3><p>Capacidades vigentes, dependencias y evidencia. Los stacks del fork anterior no forman parte de la entrega.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
   </div>
 </section>
-<aside class="callout checkpoint"><p class="eyebrow">PRUEBA DECISIVA</p><h2>Dos escritorios desde el LXC real.</h2><p>La aceptación de beta.1 comprueba KVM, red y disco desde ese guest, y abre dos escritorios independientes por el panel.</p><a href="validacion.html#b0">Ver el recorrido de aceptación →</a></aside>
+<aside class="callout checkpoint"><p class="eyebrow">B3 PARCIAL EN LABORATORIO</p><h2>Quitar acceso no apaga el escritorio.</h2><p>Se comprobó el corte de un visor sin afectar al otro. Falta integrarlo con un permiso remoto que solo autorice ver ese escritorio.</p><a href="implementacion.html#control-del-visor">Entender los tres controles →</a> · <a href="validacion.html#b3-revocacion">Ver evidencia y bloqueantes →</a></aside>
 
       <footer><span>QUETZALCÓATL / DISEÑO Y EVIDENCIA</span><a href="#main">Volver al inicio ↑</a></footer>
     </main>

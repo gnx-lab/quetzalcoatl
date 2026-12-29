@@ -1,0 +1,22 @@
+[Unit]
+Description=Quetzalcóatl B3 local Access transport
+PartOf=coatl-b3.target
+Requires=coatl-b3-runtime.service
+After=coatl-b3-runtime.service
+
+[Container]
+# The installer adds a verified local Image reference by digest.
+Pull=never
+ContainerName=coatl-b3-access
+Network=host
+ReadOnly=true
+User=65534:65534
+DropCapability=ALL
+NoNewPrivileges=true
+PodmanArgs=--init
+Exec=bridge 127.0.0.1:19459 10.231.73.2:19447 127.0.0.1/32
+
+[Service]
+Restart=on-failure
+# catatonit forwards SIGTERM; the bridge exits with 128 + SIGTERM.
+SuccessExitStatus=143

@@ -1,0 +1,6 @@
+FROM docker.io/dockurr/proxmox@sha256:135292c3d3cbc8061ad6c70f1097f213d4de20275d5a1e679de580a254f1018c
+LABEL org.opencontainers.image.title="Quetzalcoatl PVE" \
+      org.opencontainers.image.source="https://github.com/gnx-lab/quetzalcoatl" \
+      org.opencontainers.image.base.name="docker.io/dockurr/proxmox" \
+      org.opencontainers.image.base.digest="sha256:135292c3d3cbc8061ad6c70f1097f213d4de20275d5a1e679de580a254f1018c"
+COPY --chmod=0555 provision-runtime.sh /usr/local/libexec/quetzalcoatl/provision-runtime.sh

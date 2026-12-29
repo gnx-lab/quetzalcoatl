@@ -1,0 +1,13 @@
+[Unit]
+Description=Quetzalcóatl B3 Runtime LXC and private PVE route
+PartOf=coatl-b3.target
+BindsTo=coatl-b3-pve.service
+After=coatl-b3-pve.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/quetzalcoatl/b3/start-runtime.sh
+ExecStop=/usr/libexec/quetzalcoatl/b3/stop-runtime.sh
+TimeoutStartSec=600
+TimeoutStopSec=55

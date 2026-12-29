@@ -8,10 +8,10 @@
   </div>
   <figure class="signal">
     <figcaption><span>NODO / 01</span><span>TOPOLOGÍA OBJETIVO</span></figcaption>
-    <img class="hero-art" src="logo.webp" alt="Símbolo de Quetzalcóatl: dragón circular en azul y cian" width="586" height="586" fetchpriority="high">
+    <div class="hero-art" aria-hidden="true">Q</div>
     <ol class="rail">
       <li><span>01</span><div><strong>Windows</strong><small>Instalador y control administrativo</small></div></li>
-      <li><span>02</span><div><strong>WSL2 Debian 13</strong><small>Caddy, certificados y Quadlets</small></div></li>
+      <li><span>02</span><div><strong>WSL2 Debian 13</strong><small>Quadlets: Proxmox, Caddy y Quetzal Access</small></div></li>
       <li><span>03</span><div><strong>Proxmox → LXC</strong><small>Imagen propia y guest no privilegiado</small></div></li>
       <li><span>04</span><div><strong>Quetzal</strong><small>KVM · Runtime · Access</small></div></li>
     </ol>
@@ -31,9 +31,9 @@
   <p class="eyebrow">03 / ELIGE UN RECORRIDO</p>
   <h2 id="recorridos">Del propósito a la prueba.</h2>
   <div class="tiles">
-    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a></article>
+    <article><span class="eyebrow">OPERADOR</span><h3>Instalar y comprobar</h3><p>Prerrequisitos, instalación offline, dos escritorios y mantenimiento.</p><a href="validacion.html#entrega">Ver entrega y aceptación →</a> · <a href="implementacion.html#comandos">Comandos locales</a></article>
     <article><span class="eyebrow">INTEGRADOR</span><h3>Entender cada capa</h3><p>Qué datos cruzan la frontera, quién hace cada operación y qué se debe rechazar.</p><a href="arquitectura.html#capas">Recorrer la arquitectura →</a></article>
-    <article><span class="eyebrow">REVISOR</span><h3>Reducir sin perder capacidades</h3><p>Inventario del corte 0.0.43, dependencias de Quetzal y estado de cada decisión.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
+    <article><span class="eyebrow">REVISOR</span><h3>Seguir el alcance de la beta</h3><p>Capacidades vigentes, dependencias y evidencia. Los stacks del fork anterior no forman parte de la entrega.</p><a href="capacidades.html#registro">Inspeccionar el registro →</a></article>
   </div>
 </section>
-<aside class="callout checkpoint"><p class="eyebrow">PRUEBA DECISIVA</p><h2>Dos escritorios desde el LXC real.</h2><p>La aceptación de beta.1 comprueba KVM, red y disco desde ese guest, y abre dos escritorios independientes por el panel.</p><a href="validacion.html#b0">Ver el recorrido de aceptación →</a></aside>
+<aside class="callout checkpoint"><p class="eyebrow">B3 PARCIAL EN LABORATORIO</p><h2>Quitar acceso no apaga el escritorio.</h2><p>Se comprobó el corte de un visor sin afectar al otro. Falta integrarlo con un permiso remoto que solo autorice ver ese escritorio.</p><a href="implementacion.html#control-del-visor">Entender los tres controles →</a> · <a href="validacion.html#b3-revocacion">Ver evidencia y bloqueantes →</a></aside>
