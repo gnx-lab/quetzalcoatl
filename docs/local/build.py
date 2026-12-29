@@ -24,6 +24,7 @@ ASSETS = ("brand.css",)
 ARCHIVE = "https://github.com/gnx-lab/quetzalcoatl/blob/d4ea7b2f7299002b8de209345fe35c8e77fd6d04/"
 LEGACY = "https://github.com/mayas-alas/quetzalcoatl/blob/e4af9d76743e99d8588349f98803a14b89d3fa63/"
 REFERENCES = {
+    "https://github.com/gnx-lab/quetzalcoatl/pull/2",
     "https://github.com/gnx-lab/quetzal/issues/2",
     "https://github.com/gnx-lab/gnx-hybrid/releases/tag/v0.8.2-rc.2",
     "https://github.com/mayas-alas/quetzal/issues/17",
