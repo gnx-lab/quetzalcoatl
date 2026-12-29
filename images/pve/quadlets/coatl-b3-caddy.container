@@ -5,7 +5,6 @@ Requires=coatl-b3-runtime.service
 After=coatl-b3-runtime.service
 
 [Container]
-Image=docker.io/library/caddy@sha256:14a9c00d4e833ebc2b65d36515b37bde3b73f0b323a2663aaafc88953d8c4e3f
 Pull=never
 ContainerName=coatl-b3-caddy
 Network=host

@@ -3,7 +3,6 @@ Description=Quetzalcóatl B3 PVE OCI
 PartOf=coatl-b3.target
 
 [Container]
-Image=docker.io/dockurr/proxmox@sha256:135292c3d3cbc8061ad6c70f1097f213d4de20275d5a1e679de580a254f1018c
 Pull=never
 ContainerName=coatl-b3-compute
 HostName=coatl-b3-compute

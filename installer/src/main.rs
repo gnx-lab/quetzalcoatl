@@ -7,6 +7,8 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf, Prefix};
 use std::process::{Command, ExitCode};
 
+mod b3;
+
 const DISTRO: &str = "Quetzalcoatl";
 const ROOTFS: &str = "quetzalcoatl-trixie-amd64.tar.gz";
 const CHECKSUM: &str = include_str!("../../images/wsl/rootfs.sha256");
@@ -89,7 +91,7 @@ fn local_fixed_path(path: &Path) -> io::Result<PathBuf> {
     Ok(path)
 }
 
-fn require_space(path: &Path) -> io::Result<()> {
+fn require_space(path: &Path, minimum: u64) -> io::Result<()> {
     let path = wide(path.as_os_str());
     let mut available = 0;
     // SAFETY: path is NUL-terminated and the only requested output points to a u64.
@@ -104,10 +106,11 @@ fn require_space(path: &Path) -> io::Result<()> {
     {
         return Err(io::Error::last_os_error());
     }
-    if available < MIN_FREE_BYTES {
-        return Err(io::Error::other(
-            "se requieren al menos 2 GiB libres para importar WSL",
-        ));
+    if available < minimum {
+        return Err(io::Error::other(format!(
+            "espacio insuficiente: se requieren {} GiB libres",
+            minimum / (1024 * 1024 * 1024)
+        )));
     }
     Ok(())
 }
@@ -124,7 +127,7 @@ fn verify(mut data: impl Read, checksum: &str) -> io::Result<()> {
     if format!("{:x}", sha.finalize()) != checksum {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "el SHA-256 del rootfs no coincide con el fijado en Setup",
+            "el SHA-256 del archivo no coincide con el fijado en Setup",
         ));
     }
     Ok(())
@@ -171,19 +174,27 @@ fn run(install: bool) -> io::Result<()> {
     let (payload, _read_guard) = open_payload()?;
     let parent = local_fixed_path(&local_app_data()?)?;
     let destination = parent.join(DISTRO);
-    require_space(&parent)?;
+    require_space(&parent, MIN_FREE_BYTES)?;
     ensure_available(&destination)?;
     if !install {
         println!("SETUP_CHECK_OK SHA-256 y destino local comprobados. No se importó la distro.");
         return Ok(());
     }
     let wsl = quetzalcoatl_preflight::system_directory()?.join("wsl.exe");
-    fs::create_dir(&destination)?;
+    import_rootfs(&wsl, &payload, &destination)?;
+    println!(
+        "SETUP_IMPORT_OK {DISTRO}: VHD local creado; arranque y servicios requieren verificación separada."
+    );
+    Ok(())
+}
+
+fn import_rootfs(wsl: &Path, payload: &Path, destination: &Path) -> io::Result<()> {
+    fs::create_dir(destination)?;
     println!("Importando {DISTRO} desde el tarball local; no se inicia la distro.");
     let status = Command::new(wsl)
         .args(["--import", DISTRO])
-        .arg(&destination)
-        .arg(&payload)
+        .arg(destination)
+        .arg(payload)
         .args(["--version", "2"])
         .status()?;
     if !status.success() || !registered() || !destination.join("ext4.vhdx").is_file() {
@@ -192,13 +203,13 @@ fn run(install: bool) -> io::Result<()> {
             destination.display()
         )));
     }
-    println!(
-        "SETUP_IMPORT_OK {DISTRO}: VHD local creado; arranque y servicios requieren verificación separada."
-    );
     Ok(())
 }
 
 fn main() -> ExitCode {
+    if let Some(status) = b3::dispatch() {
+        return status;
+    }
     let mut args = std::env::args_os().skip(1);
     let install = match (args.next().as_deref(), args.next()) {
         (Some(arg), None) if arg == "--install" => true,

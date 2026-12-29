@@ -13,9 +13,9 @@ for ((attempt=0; attempt<45; attempt++)); do
 done
 (( attempt < 45 )) || { echo 'PVE did not start its cluster filesystem and HTTPS' >&2; exit 1; }
 if ! podman exec "$pve" test -s /var/lib/vz/.quetzalcoatl-runtime; then
-    podman exec "$pve" bash /run/coatl-b3/provision-runtime.sh prepare "${args[@]}"
+    podman exec "$pve" bash /usr/local/libexec/quetzalcoatl/provision-runtime.sh prepare "${args[@]}"
 fi
-podman exec "$pve" bash /run/coatl-b3/provision-runtime.sh install "${args[@]}"
+podman exec "$pve" bash /usr/local/libexec/quetzalcoatl/provision-runtime.sh install "${args[@]}"
 
 ca=$(mktemp "$state/.pve-ca.XXXXXX")
 trap 'rm -f -- "$ca"' EXIT

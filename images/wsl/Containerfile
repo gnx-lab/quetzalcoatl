@@ -11,3 +11,5 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* /var/log/apt /var/log/dpkg.log /var/lib/systemd/random-seed \
  && truncate -s 0 /etc/machine-id \
  && ln -sfn /etc/machine-id /var/lib/dbus/machine-id
+
+COPY --chmod=0555 install-b3.sh /usr/local/libexec/quetzalcoatl/install-b3.sh

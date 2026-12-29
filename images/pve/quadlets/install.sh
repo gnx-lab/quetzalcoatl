@@ -2,8 +2,9 @@
 set -euo pipefail
 umask 077
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-[[ $# == 6 && $EUID == 0 ]] || fail 'usage (root in WSL): install.sh VMID LXC_TEMPLATE TEMPLATE_SHA256 QUETZAL_ARCHIVE QUETZAL_SHA256 COMPUTE_ENV'
+[[ $# == 9 && $EUID == 0 ]] || fail 'usage (root in WSL): install.sh VMID LXC_TEMPLATE TEMPLATE_SHA256 QUETZAL_ARCHIVE QUETZAL_SHA256 COMPUTE_ENV PVE_IMAGE CADDY_IMAGE BRIDGE_BASE'
 vmid=$1 template=$2 template_sha=$3 bundle=$4 bundle_sha=$5 compute_env=$6
+pve_image=$7 caddy_image=$8 base=$9
 [[ $vmid =~ ^[1-9][0-9]{2,8}$ ]] || fail 'Invalid PVE VMID'
 dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 state=/var/lib/quetzalcoatl/b3
@@ -36,12 +37,10 @@ verify "$bundle" "$bundle_sha"
 mapfile -t env_lines < "$compute_env"
 [[ ${#env_lines[@]} == 1 && ${env_lines[0]} =~ ^PASSWORD_HASH=\$6\$[./a-zA-Z0-9]+\$[./a-zA-Z0-9]+$ ]] || fail 'COMPUTE_ENV must contain only a SHA-512 crypt PASSWORD_HASH'
 
-for file in "$dir"/coatl-b3-{pve,caddy}.container; do
-    image=$(sed -n 's/^Image=//p' "$file")
+for image in "$pve_image" "$caddy_image" "$base"; do
+    [[ $image =~ ^localhost/coatl-[a-z-]+@sha256:[a-f0-9]{64}$ ]] || fail "Image must be pinned to a local OCI digest: $image"
     podman image exists "$image" || fail "Image not imported offline: $image"
 done
-base=$(awk '$1 == "FROM" { print $2 }' "$dir/Containerfile")
-podman image exists "$base" || fail "Image not imported offline: $base"
 for generator in /usr/libexec/podman/quadlet /usr/lib/podman/quadlet; do
     [[ ! -x $generator ]] || break
 done
@@ -50,14 +49,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 # Extract just the bridge executable from the already verified Quetzal bundle.
 tar -xOf "$bundle" gnxbox > "$work/gnxbox"
-podman build --pull=never --network=none -q -t localhost/coatl-b3-access -f "$dir/Containerfile" "$work" >/dev/null
+podman build --pull=never --network=none -q --build-arg "BRIDGE_BASE=$base" \
+    -t localhost/coatl-b3-access -f "$dir/Containerfile" "$work" >/dev/null
 digest=$(podman image inspect localhost/coatl-b3-access --format '{{.Digest}}')
 [[ $digest =~ ^sha256:[a-f0-9]{64}$ ]] || fail 'No immutable digest for Access OCI'
 access=localhost/coatl-b3-access@$digest
 podman image exists "$access" || fail 'Pinned Access OCI is unavailable'
 mkdir "$work/units"
 cp -- "$dir"/*.container "$dir"/*.network "$work/units/"
-sed -i "/^\[Container\]$/a Image=$access" "$work/units/coatl-b3-access.container"
+for entry in "pve=$pve_image" "caddy=$caddy_image" "access=$access"; do
+    sed -i "/^\[Container\]$/a Image=${entry#*=}" "$work/units/coatl-b3-${entry%%=*}.container"
+done
 QUADLET_UNIT_DIRS="$work/units" "$generator" --dryrun > "$work/generated"
 for suffix in pve caddy access; do
     grep -Fq "coatl-b3-$suffix.service" "$work/generated" || fail "Quadlet did not generate $suffix"
@@ -69,7 +71,6 @@ cp --reflink=auto -- "$template" "$state/runtime.tar.gz"
 cp --reflink=auto -- "$bundle" "$state/quetzal.tar.gz"
 install -m 0600 "$compute_env" "$state/compute.env"
 printf '%s %s %s\n' "$vmid" "$template_sha" "$bundle_sha" > "$state/runtime.inputs"
-install -m 0555 "$dir/../provision-runtime.sh" "$state/provision-runtime.sh"
 install -m 0644 "$work/units/"* "$units/"
 install -m 0644 "$dir/Caddyfile" "$etc/"
 install -m 0755 "$dir/"{start-runtime,stop-runtime,verify}.sh "$lib/"
