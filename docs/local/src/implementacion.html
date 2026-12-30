@@ -66,8 +66,8 @@ unset hash</code></pre>
     </li>
     <li><strong>Instala el nodo.</strong> Abre Windows PowerShell x64 como administrador, entra en la carpeta extraída y pasa la ruta completa a <code>compute.env</code>.
 <pre><code>Set-Location (Join-Path $env:ProgramFiles 'Quetzalcoatl-v0.2.0-beta.1')
-.\Install-B3.ps1 -ComputeEnv 'C:\ruta-privada\compute.env'</code></pre>
-      <p>El script te pide una contraseña de Windows para la cuenta técnica <code>QuetzalcoatlNode</code>, distinta de la contraseña del panel PVE. Espera <code>NODE_B3_OK</code>: confirma el arranque y que el relay de esa cuenta atiende los dos puertos.</p>
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -ComputeEnv 'C:\ruta-privada\compute.env'</code></pre>
+      <p><code>-ExecutionPolicy Bypass</code> solo se aplica al proceso que ejecuta el script del ZIP verificado. El script te pide una contraseña de Windows para la cuenta técnica <code>QuetzalcoatlNode</code>, distinta de la contraseña del panel PVE. Espera <code>NODE_B3_OK</code>: confirma el arranque y que el relay de esa cuenta atiende los dos puertos.</p>
     </li>
     <li><strong>Abre el panel o comprueba el ciclo.</strong> El panel está en <code>https://compute.quetzalcoatl.localhost:18447</code> y requiere confiar explícitamente en la CA de Caddy de tu nodo. En <a href="#control">Comprobar y detener el nodo</a> están los comandos de arranque y parada.</li>
   </ol>
@@ -92,7 +92,10 @@ unset hash</code></pre>
   <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-setup">Así comprobamos la revocación desde Access en Windows</a>.</p>
 </section>
 <section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Comprobar y detener el nodo</h2>
-<p>Desde el layout, abre PowerShell como administrador y ejecuta <code>.\Install-B3.ps1 -Action Stop</code> para detener el nodo o <code>.\Install-B3.ps1 -Action Start</code> para volver a abrirlo. Si instalaste con <code>-NodeUser</code>, indica esa misma cuenta. Windows conserva la intención de arranque en una tarea exclusiva de la cuenta técnica; al detener el nodo se cierran sus publicaciones y se conservan los discos.</p>
+<p>Desde la carpeta extraída, abre Windows PowerShell como administrador. Ejecuta la primera línea para detener el nodo o la segunda para arrancarlo.</p>
+<pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -Action Stop
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -Action Start</code></pre>
+<p>Si instalaste con <code>-NodeUser</code>, añade ese parámetro con la misma cuenta. Windows conserva el estado de arranque en una tarea exclusiva de la cuenta técnica. Al detener el nodo se cierran sus publicaciones y se conservan los discos.</p>
 <p>Dentro de la distro técnica, ejecuta <code>/usr/libexec/quetzalcoatl/b3/verify.sh</code> como root para comprobar unidades y endpoints.</p></section>
 <section class="chapter" id="update" aria-labelledby="update-titulo"><h2 id="update-titulo">Instalaciones nuevas y referencia histórica</h2>
 <p>Usa el instalador B3 para crear un nodo bajo una cuenta nueva. Para consultar el comportamiento de <code>gnx update</code> en 0.0.43, visita la <a href="contribuir.html#guia-legacy">referencia histórica del Core</a>.</p>
