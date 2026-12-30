@@ -17,9 +17,9 @@
       <a class="wordmark" href="index.html"><span class="mark" aria-hidden="true">Q</span><span>QUETZALCÓATL<small>INFRAESTRUCTURA PRIVADA</small></span></a>
       <div class="utilities">
         <details class="versions">
-          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · candidato</summary>
+          <summary><span class="version-prefix">Versión documental · </span>0.2.0-beta.1 · prerelease</summary>
           <nav aria-label="Versiones documentales"><a href="lean-01.html">Corte inicial · archivo</a>
-<a href="index.html" aria-current="true">0.2.0-beta.1 · candidato</a></nav>
+<a href="index.html" aria-current="true">0.2.0-beta.1 · prerelease</a></nav>
         </details>
         <label class="theme"><input type="checkbox" id="theme"> Tema oscuro</label>
       </div>
@@ -76,18 +76,49 @@ docs/local/          Fuentes HTML y exportador</code></pre>
     <li>Dentro del PVE OCI, ejecutar <code>bash provision-runtime.sh prepare VMID PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE IP_PRIVADA_PVE</code> y luego repetir con <code>install</code> en lugar de <code>prepare</code>. La primera fase crea el LXC y guarda un recibo; la segunda comprueba los insumos y la configuración antes de instalar. Requiere el clúster local activo, almacenamiento <code>local</code>, KVM y TUN. No adopta ni borra un LXC existente.</li>
   </ol>
   <p>La receta crea <code>vmbrq3</code> para un LXC no privilegiado. La red entre PVE y el LXC no tiene puerta de enlace. La única entrada prevista desde la red privada de Podman reenvía TCP <code>19447</code> al Fungi de ese LXC. La API de Runtime queda en loopback del LXC. Caddy no participa en el transporte del invitado.</p>
-  <p>Para desplegar el perfil completo, usa el <a href="#setup-b3">layout offline de Setup</a>. El empaquetador incluye la OCI propia de Quetzalcóatl basada en una revisión fija de PVE, Caddy, la base del puente de Access, la plantilla LXC y el paquete Quetzal. La instalación importa las imágenes con Podman y fija sus digests; no usa Docker Engine ni descarga paquetes.</p>
-  <p><code>coatl-b3.target</code> coordina tres Quadlets: PVE en una red Podman interna sin publicar puertos, Caddy en <code>https://compute.quetzalcoatl.localhost:18447</code> y Access en <code>127.0.0.1:19459</code> con destino Fungi. La unidad del Runtime prepara/reabre solo el LXC de la receta; Caddy toma la CA del PVE y no la reemplaza si cambia. El navegador debe confiar explícitamente en la CA de Caddy para abrir el panel. Para verificar TLS y los endpoints, usa <code>sudo /usr/libexec/quetzalcoatl/b3/verify.sh</code>. Para detener el perfil sin borrar discos, usa <code>systemctl stop coatl-b3.target</code>.</p>
+  <p>Para desplegar el perfil completo, usa el <a href="#setup-b3">instalador offline de la beta</a>. Incluye la OCI propia de Proxmox, Caddy, la base del puente de Access, la plantilla LXC y Quetzal. Setup importa las imágenes con Podman desde los archivos locales.</p>
+  <p><code>coatl-b3.target</code> coordina tres Quadlets: PVE en una red Podman interna, Caddy en <code>https://compute.quetzalcoatl.localhost:18447</code> y Access en <code>127.0.0.1:19459</code> con destino Fungi. Caddy valida el backend con la CA de PVE. Usa los <a href="#control">controles de Windows</a> para iniciar o detener el nodo.</p>
   <p>La ruta privada permite entrar al visor. La política de salida de 300 s se comprueba aparte con <a href="validacion.html#b3-setup">peticiones desde cada escritorio</a>.</p>
 </section>
 <section class="chapter" id="setup-b3" aria-labelledby="setup-b3-titulo">
-  <h2 id="setup-b3-titulo">Layout offline de Setup B3</h2>
+  <h2 id="setup-b3-titulo">Instala Quetzalcóatl v0.2.0-beta.1</h2>
+  <p>Prepara Windows 11 x64 con la virtualización habilitada, <a href="https://learn.microsoft.com/en-us/windows/wsl/install">WSL2 instalado</a> y al menos 24 GiB libres en el volumen donde Windows guarda los perfiles. Reserva los puertos locales <code>19459</code> (Access) y <code>18447</code> (panel HTTPS). Esta guía crea un nodo nuevo.</p>
+  <div class="actions"><a class="primary" href="https://github.com/gnx-lab/quetzalcoatl/releases/download/v0.2.0-beta.1/Quetzalcoatl-v0.2.0-beta.1-windows-x86_64.zip">Descargar ZIP Windows x64 →</a><a class="secondary" href="https://github.com/gnx-lab/quetzalcoatl/releases/download/v0.2.0-beta.1/Quetzalcoatl-v0.2.0-beta.1-windows-x86_64.zip.sha256">Descargar SHA-256</a></div>
+  <p>Descarga los dos archivos en un equipo con Internet y llévalos juntos al equipo de instalación. Consulta las <a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">notas de la prerelease</a> para identificar la versión.</p>
+  <ol>
+    <li><strong>Verifica y extrae el ZIP.</strong> Abre Windows PowerShell x64 como administrador en la carpeta que contiene ambos archivos. Extrae a una carpeta local nueva, legible para la cuenta técnica y con escritura reservada a administradores.
+<pre><code>$zip = 'Quetzalcoatl-v0.2.0-beta.1-windows-x86_64.zip'
+$expected = ((Get-Content -LiteralPath "$zip.sha256" -TotalCount 1) -split '\s+')[0]
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $expected) {
+    throw 'El SHA-256 del ZIP no coincide.'
+}
+$layout = Join-Path $env:ProgramFiles 'Quetzalcoatl-v0.2.0-beta.1'
+New-Item -ItemType Directory -Path $layout -ErrorAction Stop | Out-Null
+Expand-Archive -LiteralPath $zip -DestinationPath $layout
+Set-Location -LiteralPath $layout
+.\QuetzalcoatlSetup.exe --verify-b3</code></pre>
+      <p>Espera <code>SETUP_B3_PAYLOAD_OK</code>. Mantén el EXE, <code>Install-B3.ps1</code> y los dos archivos <code>.tar.gz</code> en la misma carpeta.</p>
+    </li>
+    <li><strong>Prepara la contraseña del panel PVE.</strong> En un entorno Linux de confianza con OpenSSL, ejecuta lo siguiente. OpenSSL te pide la contraseña y guarda únicamente el hash en <code>compute.env</code>.
+<pre><code>hash=$(openssl passwd -6) &amp;&amp; (umask 077; printf 'PASSWORD_HASH=%s\n' "$hash" &gt; compute.env)
+unset hash</code></pre>
+      <p>Traslada el archivo a una carpeta privada en Windows. Debe contener una sola línea: <code>PASSWORD_HASH=</code> seguido del hash SHA-512 crypt, que empieza con <code>$6$</code>.</p>
+    </li>
+    <li><strong>Instala el nodo.</strong> Abre Windows PowerShell x64 como administrador, entra en la carpeta extraída y pasa la ruta completa a <code>compute.env</code>.
+<pre><code>Set-Location (Join-Path $env:ProgramFiles 'Quetzalcoatl-v0.2.0-beta.1')
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -ComputeEnv 'C:\ruta-privada\compute.env'</code></pre>
+      <p><code>-ExecutionPolicy Bypass</code> solo se aplica al proceso que ejecuta el script del ZIP verificado. El script te pide una contraseña de Windows para la cuenta técnica <code>QuetzalcoatlNode</code>, distinta de la contraseña del panel PVE. Espera <code>NODE_B3_OK</code>: confirma el arranque y que el relay de esa cuenta atiende los dos puertos.</p>
+    </li>
+    <li><strong>Abre el panel o comprueba el ciclo.</strong> El panel está en <code>https://compute.quetzalcoatl.localhost:18447</code> y requiere confiar explícitamente en la CA de Caddy de tu nodo. En <a href="#control">Comprobar y detener el nodo</a> están los comandos de arranque y parada.</li>
+  </ol>
+  <p>Para preparar tus propios artefactos en vez de usar el ZIP publicado, consulta <a href="#build-b3">Construir el paquete B3</a>.</p>
+</section>
+<section class="chapter" id="build-b3" aria-labelledby="build-b3-titulo">
+  <h2 id="build-b3-titulo">Construir el paquete B3</h2>
   <ol>
     <li>En Linux x86-64 con Podman, construye el rootfs con <code>bash images/wsl/build.sh quetzalcoatl-trixie-amd64.tar.gz</code>. Prepara la plantilla, el paquete Quetzal y sus sumas verificadas. Precarga las imágenes base fijadas en <code>images/pve/Containerfile</code> y <code>images/pve/package-b3.sh</code>.</li>
-    <li>Ejecuta <code>bash images/pve/package-b3.sh quetzalcoatl-b3-amd64.tar.gz PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE</code>. En Windows, ejecuta <code>installer/Build-B3.ps1 -Rootfs ROOTFS -Payload PAYLOAD -Output LAYOUT</code>. Setup fija ambos SHA-256 al compilar. El layout contiene el EXE, ambos archivos y el aprovisionador.</li>
-    <li>Desde un layout local legible por usuarios normales, ejecuta <code>Install-B3.ps1 -ComputeEnv ARCHIVO</code> como administrador Windows. <code>ARCHIVO</code> contiene solo <code>PASSWORD_HASH=</code> seguido del hash SHA-512 crypt de la contraseña de PVE. El script crea una cuenta técnica sin privilegios de administrador; Setup importa WSL bajo su perfil y activa el target. Reserva al menos 24 GiB libres. No reutiliza cuentas ni distribuciones existentes.</li>
+    <li>Ejecuta <code>bash images/pve/package-b3.sh quetzalcoatl-b3-amd64.tar.gz PLANTILLA SHA_PLANTILLA PAQUETE SHA_PAQUETE</code>. En Windows, ejecuta <code>installer/Build-B3.ps1 -Rootfs ROOTFS -Payload PAYLOAD -Output LAYOUT</code>. Setup fija ambos SHA-256 al compilar.</li>
   </ol>
-  <p>Antes de crear la cuenta, Setup verifica ambos archivos y comprueba que los puertos locales <code>19459</code> (Access) y <code>18447</code> (administración HTTPS) están libres. Espera <code>NODE_B3_OK</code>: confirma el arranque dentro de WSL y que ambos puertos pertenecen al relay de la cuenta nueva. No sustituye la prueba de los visores.</p>
 </section>
 <section class="chapter" id="control-del-visor" aria-labelledby="control-visor-titulo">
   <p class="eyebrow">GUÍA DEL OPERADOR / TRES ACCIONES DISTINTAS</p>
@@ -101,7 +132,10 @@ docs/local/          Fuentes HTML y exportador</code></pre>
   <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-setup">Así comprobamos la revocación desde Access en Windows</a>.</p>
 </section>
 <section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Comprobar y detener el nodo</h2>
-<p>Desde el layout, abre PowerShell como administrador y ejecuta <code>.\Install-B3.ps1 -Action Stop</code> para detener el nodo o <code>.\Install-B3.ps1 -Action Start</code> para volver a abrirlo. Si instalaste con <code>-NodeUser</code>, indica esa misma cuenta. Windows conserva la intención de arranque en una tarea exclusiva de la cuenta técnica; al detener el nodo se cierran sus publicaciones y se conservan los discos.</p>
+<p>Desde la carpeta extraída, abre Windows PowerShell como administrador. Ejecuta la primera línea para detener el nodo o la segunda para arrancarlo.</p>
+<pre><code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -Action Stop
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -Action Start</code></pre>
+<p>Si instalaste con <code>-NodeUser</code>, añade ese parámetro con la misma cuenta. Windows conserva el estado de arranque en una tarea exclusiva de la cuenta técnica. Al detener el nodo se cierran sus publicaciones y se conservan los discos.</p>
 <p>Dentro de la distro técnica, ejecuta <code>/usr/libexec/quetzalcoatl/b3/verify.sh</code> como root para comprobar unidades y endpoints.</p></section>
 <section class="chapter" id="update" aria-labelledby="update-titulo"><h2 id="update-titulo">Instalaciones nuevas y referencia histórica</h2>
 <p>Usa el instalador B3 para crear un nodo bajo una cuenta nueva. Para consultar el comportamiento de <code>gnx update</code> en 0.0.43, visita la <a href="contribuir.html#guia-legacy">referencia histórica del Core</a>.</p>
