@@ -30,6 +30,7 @@ REFERENCES = {
     "https://github.com/gnx-lab/quetzalcoatl/releases/download/v0.2.0-beta.1/Quetzalcoatl-v0.2.0-beta.1-windows-x86_64.zip.sha256",
     "https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8",
     "https://github.com/gnx-lab/quetzal/issues/2",
+    "https://github.com/gnx-lab/quetzal/issues/2#issuecomment-8208181681",
     "https://github.com/gnx-lab/gnx-hybrid/releases/tag/v0.8.2-rc.2",
     "https://github.com/mayas-alas/quetzal/issues/17",
     "https://learn.microsoft.com/en-us/windows/wsl/wsl-config",
