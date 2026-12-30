@@ -38,7 +38,7 @@ docs/local/          Fuentes HTML y exportador</code></pre>
   <p>La receta crea <code>vmbrq3</code> para un LXC no privilegiado. La red entre PVE y el LXC no tiene puerta de enlace. La única entrada prevista desde la red privada de Podman reenvía TCP <code>19447</code> al Fungi de ese LXC. La API de Runtime queda en loopback del LXC. Caddy no participa en el transporte del invitado.</p>
   <p>Para desplegar el perfil completo, usa el <a href="#setup-b3">instalador offline de la beta</a>. Incluye la OCI propia de Proxmox, Caddy, la base del puente de Access, la plantilla LXC y Quetzal. Setup importa las imágenes con Podman desde los archivos locales.</p>
   <p><code>coatl-b3.target</code> coordina tres Quadlets: PVE en una red Podman interna, Caddy en <code>https://compute.quetzalcoatl.localhost:18447</code> y Access en <code>127.0.0.1:19459</code> con destino Fungi. Caddy valida el backend con la CA de PVE. Usa los <a href="#control">controles de Windows</a> para iniciar o detener el nodo.</p>
-  <p>La ruta privada permite entrar al visor. La política de salida de 300 s se comprueba aparte con <a href="validacion.html#b3-setup">peticiones desde cada escritorio</a>.</p>
+  <p>La ruta privada permite entrar al visor. La política de salida de 300 s se comprueba aparte con <a href="validacion.html#b3-beta1">peticiones desde cada escritorio</a>.</p>
 </section>
 <section class="chapter" id="setup-b3" aria-labelledby="setup-b3-titulo">
   <h2 id="setup-b3-titulo">Instala Quetzalcóatl v0.2.0-beta.1</h2>
@@ -89,7 +89,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Install-B3.ps1 -Comput
     <article><h3>Detener el escritorio</h3><p>Paras la microVM y cortas todos sus visores. No borras su disco, pero puedes perder el trabajo que no guardaste.</p></article>
   </div>
   <aside class="callout"><h3>Después de revocar</h3><p>La invitación anterior deja de abrir el visor. Para volver a compartir ese escritorio, emite una invitación nueva.</p></aside>
-  <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-setup">Así comprobamos la revocación desde Access en Windows</a>.</p>
+  <p><strong>Una invitación abre un visor, no administra el nodo.</strong> No da acceso a otros escritorios, archivos del host ni a la API. <a href="validacion.html#b3-beta1">Así comprobamos la revocación desde Access en Windows</a>.</p>
 </section>
 <section class="chapter" id="control" aria-labelledby="control-titulo"><h2 id="control-titulo">Comprobar y detener el nodo</h2>
 <p>Desde la carpeta extraída, abre Windows PowerShell como administrador. Ejecuta la primera línea para detener el nodo o la segunda para arrancarlo.</p>

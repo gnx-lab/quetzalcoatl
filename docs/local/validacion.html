@@ -66,10 +66,23 @@
   <li id="b0"><span>B0</span><div><h3>Viabilidad del nodo</h3><p>KVM, red, disco y un escritorio Chromium observados dentro de un LXC PVE real y no privilegiado.</p><a href="#b0-evidencia">Ver prueba de laboratorio y límites →</a></div></li>
   <li id="b1"><span>B1</span><div><h3>Archivos con identidad propia</h3><p>Setup fija los SHA-256 del rootfs y del paquete B3. El manifiesto permite contrastar los archivos del layout.</p></div></li>
   <li id="b2"><span>B2</span><div><h3>Una cuenta propia para el nodo</h3><p>El candidato de laboratorio arrancó bajo una cuenta nueva. Setup rechazó las colisiones de puerto y un archivo alterado antes de crear otra cuenta.</p><a href="implementacion.html#registro-wsl">Ver quién es dueño de la distro →</a></div></li>
-  <li id="b3"><span>B3</span><div><h3>Dos visores, permisos independientes</h3><p>En el nodo instalado revocamos un visor, mantuvimos el otro y concedimos salida temporal a un solo escritorio.</p><a href="#b3-setup">Ver la prueba instalada →</a></div></li>
+  <li id="b3"><span>B3</span><div><h3>Aceptación cerrada en la beta publicada</h3><p>Dos visores, revocación selectiva y salida temporal por escritorio, comprobados con el ZIP de <code>v0.2.0-beta.1</code>.</p><a href="#b3-beta1">Ver los resultados y el SHA-256 →</a></div></li>
   <li id="b4"><span>B4</span><div><h3>Parar y volver a arrancar el perfil</h3><p>En el ensayo de laboratorio, el perfil volvió con el mismo VMID, volumen LXC, identidad Fungi y CA de PVE.</p><a href="#b3-quadlets">Ver el ensayo de los Quadlets →</a></div></li>
   <li id="b5"><span>B5</span><div><h3>Canal de evaluación</h3><p>El canal de distribución de esta beta es <em>prerelease</em> de GitHub. El tag y el manifiesto identifican los archivos de cada versión.</p><a href="#b3-main">Ver las referencias de esta entrega →</a></div></li>
 </ol></section>
+<section id="b3-beta1" class="chapter" aria-labelledby="b3-beta1-titulo">
+  <p class="eyebrow">ACEPTACIÓN B3 · 30 DIC 2026</p>
+  <h2 id="b3-beta1-titulo">B3 cerrado con el ZIP publicado</h2>
+  <p class="lead">Instalamos <a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">Quetzalcóatl v0.2.0-beta.1</a> en un nodo Windows de prueba. Dos visores, permisos independientes y una salida temporal por escritorio: comprobados en la versión que puedes descargar.</p>
+  <p><a href="https://github.com/gnx-lab/quetzalcoatl/releases/download/v0.2.0-beta.1/Quetzalcoatl-v0.2.0-beta.1-windows-x86_64.zip.sha256">SHA-256 del ZIP Windows x64</a>:</p>
+  <pre><code>706341fb2183d1177b2c8c9f43721b0e533d2bd0295ad59a8f1b0ebd18b1f613</code></pre>
+  <ul>
+    <li><strong>Instalación offline:</strong> verificamos los cuatro archivos del ZIP y obtuvimos <code>NODE_B3_OK</code> en una cuenta técnica nueva con la salida externa de Setup y WSL bloqueada. El ciclo parada → arranque → parada cerró y reabrió ambos puertos del nodo según correspondía.</li>
+    <li><strong>Dos visores:</strong> en una instalación nueva del mismo ZIP, Access de <a href="https://github.com/gnx-lab/quetzal/releases/tag/v0.1.0-beta.8">Quetzal v0.1.0-beta.8</a> en Windows abrió A y B por el Quadlet instalado y la ruta privada al LXC. Ambos WebSockets recibieron el saludo RFB. Al revocar A, su WebSocket se cerró y la invitación anterior dejó de servir. B respondió en la conexión existente y en otra nueva; los dos procesos Firecracker conservaron sus PID.</li>
+    <li><strong>Salida de 300 s:</strong> con permiso temporal, A alcanzó dos veces un origen HTTP controlado. B pidió su propio permiso; su petición no llegó al origen. A los <strong>301,10 s</strong>, una petición nueva de A volvió a pedir aprobación y tampoco llegó al origen. La lista persistente quedó intacta.</li>
+  </ul>
+  <p><a href="https://github.com/gnx-lab/quetzal/issues/2#issuecomment-8208181681">Ver el registro de aceptación y cierre →</a> · <a href="implementacion.html#setup-b3">Instalar esta versión →</a></p>
+</section>
 <section id="b0-evidencia" class="chapter" aria-labelledby="b0-evidencia-titulo">
   <p class="eyebrow">EVIDENCIA / LABORATORIO · 23 DIC 2026</p>
   <h2 id="b0-evidencia-titulo">Un escritorio en el LXC no privilegiado</h2>
@@ -113,16 +126,7 @@
   </div>
   <p><strong>Integración local comprobada:</strong> <code>images/wsl/revoke-viewer.sh</code> recibe el perfil local de publicación y el ID inmutable del recibo. Detiene el par systemd y retira el servicio mediante el daemon local de Fungi, sin conceder confianza. En el mismo recorrido A quedó <code>stopped</code>, su conexión se cerró y tres reconexiones fallaron; B siguió <code>running</code> y contestó en su WebSocket existente y en uno nuevo. Los visores de esta prueba entraron por HTTPS local, no por un cliente Access remoto.</p>
   <p>También se comprobó que un ID ajeno al espacio de nombres se rechaza, y que si no existen las unidades de una publicación, igual se retira de Fungi pero el comando no confirma el cierre. Un cliente Access sin confianza fue rechazado.</p>
-  <p><strong>Seguimiento:</strong> GNX Lab mantiene la decisión de producto y la aceptación de B3 remoto. Este HTML conserva la evidencia del laboratorio. <a href="https://github.com/mayas-alas/quetzal/issues/17">Quetzal #17</a> conserva el defecto upstream y sus pruebas de regresión; no decide la aceptación de GNX Lab.</p>
-  <details class="callout">
-    <summary>Qué falta para convertir la prueba en una función del producto</summary>
-    <ol>
-      <li>El plano de control autorizado marca como revocada la publicación concreta y deja de emitir permisos para ella. Conserva el dueño, sesión e identificador de la publicación en el recibo; no autoriza por puerto o nombre de sesión.</li>
-      <li>Invoca el comando local solo para una publicación propia registrada. Informa «revocado» si se completan tanto el corte como la retirada; si falla una operación, informa «cierre no confirmado». El comando no reemplaza la comprobación de propiedad del plano de control ni se expone al cliente remoto.</li>
-      <li>Una publicación nueva recibe un permiso nuevo, breve y limitado al visor, sin token administrativo en el cliente. No reabre un punto de entrada revocado con la autorización anterior. La prueba no implementó ni verificó esa invalidación en el Runtime.</li>
-    </ol>
-    <p><strong>Condición de entrega:</strong> llevar el permiso probado al candidato empaquetado, preservar la denegación de gestión y repetir el corte con el flujo real de invitación, sin entregar credenciales del Runtime al invitado.</p>
-  </details>
+  <p><strong>Del laboratorio a la beta:</strong> este corte aisló el cierre de una publicación. La <a href="#b3-beta1">aceptación posterior con el ZIP publicado</a> comprobó el flujo completo desde Access en Windows: emitir, abrir y revocar una invitación individual sin interrumpir el segundo visor. <a href="https://github.com/mayas-alas/quetzal/issues/17">Quetzal #17</a> conserva el seguimiento del transporte upstream.</p>
   <p><a href="implementacion.html#control-del-visor">Qué verá y podrá hacer el operador →</a></p>
 </section>
 <section id="b3-windows" class="chapter" aria-labelledby="b3-windows-titulo">
@@ -170,7 +174,7 @@
     <li><strong>Salida:</strong> un origen HTTP controlado recibió dos conexiones nuevas de Chromium A dentro de la autorización. Chromium B pidió su propio permiso. A los <strong>301,10 s</strong>, una petición nueva de A volvió a pedir aprobación antes de salir. La lista persistente conservó su contenido.</li>
   </ul>
   <p><strong>Resultado:</strong> revocación selectiva y salida temporal verificadas en el candidato de laboratorio identificado por el SHA-256 anterior.</p>
-  <p><strong>Instalación de la beta publicada:</strong> el <a href="https://github.com/gnx-lab/quetzalcoatl/releases/tag/v0.2.0-beta.1">ZIP de v0.2.0-beta.1</a> emitió <code>NODE_B3_OK</code> con la salida externa bloqueada. Comprobamos el cierre y la reapertura de ambos puertos durante el ciclo parada → arranque → parada. La cuenta técnica quedó fuera del selector de inicio de sesión en el equipo de prueba.</p>
+  <p>El ensayo de la beta publicada se registra por separado en <a href="#b3-beta1">B3 cerrado con el ZIP publicado</a>.</p>
 </section>
 <section id="b3-main" class="chapter" aria-labelledby="b3-main-titulo">
   <p class="eyebrow">ENTREGA / REFERENCIAS</p>
